@@ -41,3 +41,7 @@ The `order` is optional and determines the **order** of the calls. However, this
 {% hint style="warning" %}
 The call will forward the events to the receivers directly and without delay. The assignment happens via the **parameters**, so if we pass the `struct`, the methods that receive this struct as a parameter are always called. The `struct` is therefore virtually our event.
 {% endhint %}
+
+{% hint style="warning" %}
+To properly dispose of a class containing an EventBus hook, you must call `Unhook();`, otherwise the old hook will still be present when that class is instantiated again.
+{% endhint %}
