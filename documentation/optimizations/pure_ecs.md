@@ -19,7 +19,7 @@ Now you have your fork with `PURE_ECS` as preprocessor flag. To use this in your
 How you integrate this is up to you. You can copy your Arch fork manually into your project, for example. What I recommend, however, are [**Git submodules**](https://git-scm.com/book/en/v2/Git-Tools-Submodules). This way you can simply integrate your own Arch fork into your project using Git.
 
 {% hint style="success" %}
-There is now also a nuget that saves you this manual work: [https://www.nuget.org/packages/Arch-PureECS/](https://www.nuget.org/packages/Arch-Events/)
+There is now also a nuget that saves you this manual work: [https://www.nuget.org/packages/Arch-PureECS/](https://www.nuget.org/packages/Arch-PureECS/)
 {% endhint %}
 
 ## Example
