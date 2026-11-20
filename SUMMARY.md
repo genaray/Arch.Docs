@@ -47,9 +47,9 @@
 
 ## 🎮 Projects using Arch
 
-* [Skylandkingdoms](projects-using-arch/skylandkingdoms.md)
 * [Cubetory](projects-using-arch/cubetory.md)
-* [SS14](projects-using-arch/ss14.md)
+* [Trailblazers](projects-using-arch/skylandkingdoms.md)
+* [Hivetide](projects-using-arch/ss14.md)
 * [EquilibriumEngine-CSharp](projects-using-arch/equilibriumengine-csharp.md)
 * [Rougelite-Survivor](projects-using-arch/rougelite-survivor.md)
 

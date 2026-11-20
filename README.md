@@ -3,9 +3,11 @@ description: Arch, a high-performance and bare minimum C# ECS.
 cover: .gitbook/assets/arch-banner-2.png
 coverY: 547.5749999999999
 layout:
+  width: default
   cover:
     visible: true
     size: hero
+    mask: none
   title:
     visible: true
   description:
@@ -15,6 +17,14 @@ layout:
   outline:
     visible: true
   pagination:
+    visible: true
+  metadata:
+    visible: true
+  tags:
+    visible: true
+  actions:
+    visible: true
+  anchors:
     visible: true
 ---
 
@@ -112,7 +122,7 @@ This example is just a foretaste, more syntax and API await you on your adventur
 
 ## Next steps <a href="#setting-off-on-an-odyssey" id="setting-off-on-an-odyssey"></a>
 
-Where to next? Arch is packed with features. Look at the[ documentation](broken-reference), play around with the [examples ](broken-reference)or make yourself familiar with the[ Extensions](broken-reference). It's hard for me to let you go, but I'm so excited to see where it will take you.
+Where to next? Arch is packed with features. Look at the[ documentation](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/documentation), play around with the [examples ](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/examples-and-guidelines)or make yourself familiar with the[ Extensions](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/extensions). It's hard for me to let you go, but I'm so excited to see where it will take you.
 
 ## Socials
 
