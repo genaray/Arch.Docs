@@ -60,6 +60,25 @@ movementSystem.StopDeadEntitiesQuery(world);
 
 It can be that easy, I bet that blew your mind, didn't it?
 
+## At a glance
+
+Everything the generator understands fits on one page. What you can write on a `[Query]` method:
+
+| Attribute                                                     | What it does                                                                                                      |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `[Query]`                                                     | Generates a query from the method and its signature. Takes `Phase`, `Order`, `AutoRun` and `Parallel`, see below. |
+| `[Data]`                                                      | Marks a parameter that you pass in from outside, for example the time of a frame.                                 |
+| `[All<...>]`, `[Any<...>]`, `[None<...>]`, `[Exclusive<...>]` | Filter which entities are processed. Also available without generics, with types.                                 |
+
+And what the parameters of such a method may be:
+
+| Parameter                              | Meaning                                                                                                                |
+|----------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `ref Position pos` / `in Velocity vel` | A component of the entity. `ref` changes it, `in` only reads it, and so does passing it by value.                      |
+| `in Entity entity`                     | The entity itself.                                                                                                     |
+| `[Data] in float time`                 | A value you pass into the query from outside.                                                                          |
+| `CommandBuffer buffer`                 | A buffer to record structural changes into, see [below](arch.system.sourcegenerator.md#structural-changes-in-queries). |
+
 ## Phases and order
 
 A generated system runs its queries automatically. In which of the three [phases](arch.system.md#groups) they run, and in which order, is up to you:
@@ -182,16 +201,16 @@ This parallelizes **one** query over all your cores. To run whole **systems** at
 
 The generator checks your queries while you type and tells you what is wrong, right in your IDE:
 
-| Id | Severity | Meaning |
-| --- | --- | --- |
-| ARCHSYS001 | Error | The type of a query method, or a type around it, is not `partial`. |
-| ARCHSYS002 | Error | Unsupported parameter modifier, for example an `out` component or a `ref Entity`. |
-| ARCHSYS003 | Error | A parallel query method is not `static`. |
-| ARCHSYS004 | Error | A `[Data]` parameter of a parallel query is passed by reference, it is copied into the job. |
-| ARCHSYS005 | Error | Two query methods would generate the same method. |
-| ARCHSYS006 | Warning | A query is not run automatically, because its data does not match the system. |
-| ARCHSYS007 | Error | A parameter is named `world`, which the generated method uses. |
-| ARCHSYS008 | Warning | A query changes the structure of the world while it iterates, use a `CommandBuffer` parameter. |
+| Id         | Severity | Meaning                                                                                        |
+|------------|----------|------------------------------------------------------------------------------------------------|
+| ARCHSYS001 | Error    | The type of a query method, or a type around it, is not `partial`.                             |
+| ARCHSYS002 | Error    | Unsupported parameter modifier, for example an `out` component or a `ref Entity`.              |
+| ARCHSYS003 | Error    | A parallel query method is not `static`.                                                       |
+| ARCHSYS004 | Error    | A `[Data]` parameter of a parallel query is passed by reference, it is copied into the job.    |
+| ARCHSYS005 | Error    | Two query methods would generate the same method.                                              |
+| ARCHSYS006 | Warning  | A query is not run automatically, because its data does not match the system.                  |
+| ARCHSYS007 | Error    | A parameter is named `world`, which the generated method uses.                                 |
+| ARCHSYS008 | Warning  | A query changes the structure of the world while it iterates, use a `CommandBuffer` parameter. |
 
 [^1]: Also static ones, without a `BaseSystem` inheritance.&#x20;
 

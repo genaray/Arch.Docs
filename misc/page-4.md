@@ -22,7 +22,7 @@ The [systems](../extensions/page-3/arch.system.md) can now be ordered, run in fi
 {% step %}
 ### Inspector
 
-A dashboard inside your game that shows memory, systems, timings and entities of a running world.
+The [Inspector](../extensions/page-3/arch.extended.inspector.md), a dashboard inside your game that shows memory, systems, timings and entities of a running world.
 {% endstep %}
 
 {% step %}

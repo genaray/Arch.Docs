@@ -24,6 +24,17 @@ using var stream = File.OpenRead("save.arch");
 var loaded = serializer.Deserialize(stream);         // a new world with all entities in it
 ```
 
+## Binary or JSON?
+
+Both do the same, they only differ in what they are good for:
+
+|                 | Binary                             | JSON                                           |
+|-----------------|------------------------------------|------------------------------------------------|
+| **Good for**    | Save files, networking, big worlds | Tests, tools, debugging, data that people read |
+| **Speed**       | A million entities in about 50 ms  | Several times slower                           |
+| **Size**        | Compact                            | Larger                                         |
+| **Allocations** | A few kilobytes when saving        | Allocates                                      |
+
 ## What you get
 
 * **Alive entities.** Ids and versions of all entities are saved, and so are the ids that are free again. `World.IsAlive` works for the loaded entities, destroyed entities stay dead, and an `Entity` you saved somewhere, for example in a component, still points at the same entity afterwards.

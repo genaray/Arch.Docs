@@ -36,6 +36,7 @@
   * [Arch.LowLevel](extensions/page-3/arch.lowlevel.md)
   * [Arch.Persistence](extensions/page-3/arch.persistence.md)
   * [Arch.Relationships](extensions/page-3/arch.relationships.md)
+  * [Arch.Extended.Inspector](extensions/page-3/arch.extended.inspector.md)
 
 ## 💡 Examples & Guidelines
 
