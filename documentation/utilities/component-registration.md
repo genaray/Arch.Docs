@@ -19,7 +19,7 @@ There are some cases where you might prefer to register your components yourself
 public record struct Inventory(List<Item> Items);
 
 // Register, 8 = Size in bytes of the managed struct.
-var componentType = new ComponentType(ComponentRegistry.Size-1, 8);
+var componentType = new ComponentType(ComponentRegistry.Size, 8);  // The next free id
 ComponentRegistry.Add(typeof(Inventory), componentType);
 ```
 
@@ -38,7 +38,11 @@ ArrayRegistry.Add<Inventory>();
 ```
 
 {% hint style="info" %}
-These two things do **exactly** the **same thing**, but are slightly less boilerplate code and automatically determine the **code size**.
+Both are slightly less boilerplate code and automatically determine the **component size**. The `ArrayRegistry` additionally prepares the creation of the component arrays, so Arch does not need reflection for them, which is handy for **AOT**.
+{% endhint %}
+
+{% hint style="info" %}
+Registering and looking up components is thread-safe, so it is fine if several threads use new components at the same time. Removing and replacing components is not, do this while nothing else uses the registry.
 {% endhint %}
 
 ## Acess

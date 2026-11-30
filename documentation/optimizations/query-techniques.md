@@ -4,7 +4,7 @@ description: Query-Techniques, running queries more efficiently.
 
 # Query-Techniques
 
-Arch has a number of different ways to search and iterate over entities. There are currently exactly 4 ways to issue commands to your entities in queries.
+Arch has a number of different ways to search and iterate over entities. There are currently exactly 5 ways to issue commands to your entities in queries.
 
 While this may seem a bit complex at first, each of these ways has advantages and disadvantages and is perfect for specific situations. Let us start...
 
@@ -16,7 +16,7 @@ All the queries listed below have been kept simple; each variant naturally also 
 
 Firstly, there is the type of query with which all examples were listed. Small and legible, you hardly have to worry.
 
-<pre class="language-csharp"><code class="lang-csharp">World.Query(in desc, <a data-footnote-ref href="#user-content-fn-1">(ref Position pos, ref Velocity vel)</a> => {
+<pre class="language-csharp"><code class="lang-csharp">world.Query(in desc, <a data-footnote-ref href="#user-content-fn-1">(ref Position pos, ref Velocity vel)</a> => {
    Move(ref pos, ref vel);
 });
 </code></pre>
@@ -59,6 +59,39 @@ world.<a data-footnote-ref href="#user-content-fn-3">InlineQuery</a>&#x3C;Veloci
 {% hint style="danger" %}
 * Requires more boilerplate code
 * All components can only be passed with ref, no security.
+{% endhint %}
+
+{% hint style="info" %}
+If you run the same query every frame, keep the `Query` that `world.Query(in desc)` returns and pass it instead of the `QueryDescription`. Arch then does not have to look it up again: `world.InlineQuery<VelocityUpdate, Position, Velocity>(query, ref update);`
+{% endhint %}
+
+## Chunk-Query
+
+Do you want to handle more than one entity at a time? Then the chunk query is for you. It is called once for each chunk and receives the components of **all** entities in this chunk as spans.
+
+```csharp
+public struct VelocityUpdate : IChunkForEach<Position, Velocity> {
+
+    public void Update(Span<Position> positions, Span<Velocity> velocities) {
+        for (var index = 0; index < positions.Length; index++) {
+            Move(ref positions[index], ref velocities[index]);
+        }
+    }
+}
+
+var update = new VelocityUpdate();
+world.InlineChunkQuery<VelocityUpdate, Position, Velocity>(in queryDescription, ref update);
+```
+
+{% hint style="success" %}
+* Very fast, the call is inlined and only happens once per chunk
+* Spans make it easy to use SIMD
+* The spans only contain the entities that exist, all of them have the same length
+{% endhint %}
+
+{% hint style="danger" %}
+* You do not get the `Entity` itself
+* Requires more boilerplate code
 {% endhint %}
 
 ## Custom enumeration

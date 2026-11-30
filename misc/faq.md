@@ -40,7 +40,7 @@ Arch's mantra is to be [**bare minimum**](../documentation/concepts.md#archs-pro
 
 <summary>Can i use Arch in an Engine?</summary>
 
-You can do that too. You can use Arch anywhere you use **.Net Framework 2**, **.Net 6** to **.Net8**. This means you can use Arch in a pure C# project or in an engine like [**Unity, Godot or Stride**](https://github.com/genaray/Arch/wiki/Integration-Guides)!
+You can do that too. You can use Arch anywhere you use **.NET Standard 2.1**, **.NET 6** or **.NET 8**. This means you can use Arch in a pure C# project or in an engine like [**Unity, Godot or Stride**](https://github.com/genaray/Arch/wiki/Integration-Guides)!
 
 </details>
 
@@ -57,6 +57,14 @@ Arch also **works** in **AOT** environments. Depending on how you use it, howeve
 <summary>Can i use managed structs and classes as components with Arch?</summary>
 
 You can do that too! In arch you can simply use classes and structs as components without having to play around with pointers or forcing only structs. This even has some advantages, it is faster to develop with it! If you want to get the **maximum performance** out of it, we still recommend using only **unmanaged structs** as components.
+
+</details>
+
+<details>
+
+<summary>Can i run queries on multiple threads?</summary>
+
+Yes! Arch has [**parallel queries**](../documentation/optimizations/multithreading.md) that spread the chunks over all threads of the `World.SharedJobScheduler`, the calling thread helps out too. If you want to change entities from within them, use a [**CommandBuffer**](../documentation/utilities/commandbuffer.md), it is thread-safe.
 
 </details>
 

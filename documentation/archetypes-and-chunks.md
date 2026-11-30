@@ -35,13 +35,17 @@ Even though they are both dwarves, they are still in two different archetypes as
 
 And now all entities with the same structure cuddle up very close to each other in their archetype, nice... right?
 
+{% hint style="info" %}
+Every archetype has a `Version`. It increases whenever entities enter or leave it, so if it did not change between two checks, the entities in this archetype did not change either. A cheap way to detect changes without looking at all entities.
+{% endhint %}
+
 ## Chunk
 
 So now you've learnt what an **archetype** is. But what is this **chunk** that was mentioned earlier?
 
 Well, while **archetypes do the grouping**, **chunks** are the place where the **entities** and their **components** are **stored in memory**. This also happens under the bonnet and you don't notice much of it.
 
-Each chunk has exactly **16KB of memory** which is used entirely for entities and their components. This amount of data fits perfectly into an **L1 cache** and is therefore loaded incredibly quickly and efficiently when the entities and components are enumerated.&#x20;
+Each chunk has **16KB of memory** by default which is used entirely for entities and their components. This amount of data fits perfectly into an **L1 cache** and is therefore loaded incredibly quickly and efficiently when the entities and components are enumerated.&#x20;
 
 Another advantage is that **each archetype has N chunks**, so new chunks can be quickly **allocated** for more entities or existing chunks can be **trimmed** to free up memory. The best of the best to keep your world running!
 

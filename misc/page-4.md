@@ -8,21 +8,27 @@ There is still a lot to come, arch will continue to develop and help of any kind
 
 {% stepper %}
 {% step %}
-### Arch 2.0.0
+### Arch 3.0.0
 
-Major rework that focuses on making Arch even faster and simpler. Adds some new mechanics like new bulk-create, signatures and a new JobScheduler.
+Faster parallel queries that the calling thread helps with, a reworked CommandBuffer, and a new [JobScheduler](../documentation/optimizations/jobscheduler.md) without any allocations.
 {% endstep %}
 
 {% step %}
-### Upgrading Extensions
+### Upgraded Extensions
 
-Bring extensions up to date for Arch 2.0.0.
+The [systems](../extensions/page-3/arch.system.md) can now be ordered, run in fixed steps and even in parallel. The [source generator](../extensions/page-3/arch.system.sourcegenerator.md) got phases, diagnostics and command buffers. The [persistence](../extensions/page-3/arch.persistence.md) was rewritten to be fast and correct.
+{% endstep %}
+
+{% step %}
+### Inspector
+
+A dashboard inside your game that shows memory, systems, timings and entities of a running world.
 {% endstep %}
 
 {% step %}
 ### New Extensions & Features
 
-For the source generator to generate better queries and new generators to create templates for entities, for example.
+More generators, for example to create templates for entities.
 {% endstep %}
 
 {% step %}

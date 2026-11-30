@@ -6,7 +6,7 @@ description: The Entity, an abstract being, equipped with data.
 
 In an [entity component system (ECS)](concepts.md), an entity is simply a **unique ID** tag. It represents **an object** in the game or application, but has no logic or data itself. The data and behavior come from **components** that are attached to this entity.
 
-An `Entity` is nothing more than a simple `record struct Entity{ int ID, int WorldId, int Version }`. Either you work directly on this entity and its methods, or you simply use [`PURE_ECS`](optimizations/pure_ecs.md). More on this later.
+An `Entity` is nothing more than a simple `readonly struct Entity{ int Id, int WorldId, int Version }`. Either you work directly on this entity and its methods, or you simply use [`PURE_ECS`](optimizations/pure_ecs.md). More on this later.
 
 {% hint style="info" %}
 Its components can be **anything**, **primitive data types**, **structs** and even **classes**! YOU determine which components and attributes an entity receives, there are **no restrictions** here!
@@ -75,7 +75,7 @@ if(dwarf.Has<Bow, ElvishArmor, LongWhiteHair>()){
 ```
 
 {% hint style="info" %}
-Up to 25 generic overloads are available, order does not matter. This often saves code and is often faster.
+Up to 25 generic overloads are available, order does not matter. This often saves code and is often faster, since the entity moves to its new archetype only once instead of once per component.
 {% endhint %}
 
 ## Reference
@@ -103,7 +103,7 @@ Inspecting entities is also a rather simple task.&#x20;
 
 ```csharp
 var types = dwarf.GetComponentTypes();       // Getting all types, readonly
-var components = dwarf.GetComponents();      // Getting all components by boxing
+var components = dwarf.GetAllComponents();   // Getting all components by boxing
 Console.WriteLine(dwarf);                    // Printing the entity
 ```
 
@@ -113,10 +113,10 @@ The entity also has a debug view which reveals even more information.
 
 ## Pitfalls
 
-There are **no hidden costs** in Arch, [**everything** **happens directly**](concepts.md#performance-performance-performance) without any black magic under the hood or hidden code slowing down your system. This means that everything is executed directly, without abstraction costs, the only disadvantage is that **you have to make sure** and **check** that your action makes sense at that point.
+There are **no hidden costs** in Arch, [**everything** **happens directly**](concepts.md#archs-promise) without any black magic under the hood or hidden code slowing down your system. This means that everything is executed directly, without abstraction costs, the only disadvantage is that **you have to make sure** and **check** that your action makes sense at that point.
 
 Even if it is possible to create entities during a query, change its structure or destroy it, **we recommend** [**buffering**](utilities/commandbuffer.md) **these operations and performing them after the query**. Take a look at the [examples](../examples-and-guidelines/page-2.md)!
 
-[^1]: `TryGet`also exists.
+[^1]: `TryGet` and `TryGetRef` also exist, in case you are not sure that the entity has the component.
 
-[^2]: \`Ensure\` also exists.
+[^2]: `AddOrGet` also exists. It only adds the component if the entity does not have it yet and returns a reference to it.

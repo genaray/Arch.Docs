@@ -15,7 +15,7 @@ world.EnsureCapacity<Dwarf, Position, Velocity>(1_000_000);
 ```
 
 {% hint style="info" %}
-The `world.EnsureCapacity` method reserves memory for [**entities**](../entity.md) of a specific component structure. The [`archetype`](../archetypes-and-chunks.md#order-in-chaos) that contains entities of this specific structure is therefore enlarged so that there is enough space for them.
+The `world.EnsureCapacity` method reserves memory for [**entities**](../entity.md) of a specific component structure. The [`archetype`](../archetypes-and-chunks.md#archetype) that contains entities of this specific structure is therefore enlarged so that there is enough space for them.
 {% endhint %}
 
 However, these have not yet been created, the space has only been reserved. This still has to happen, the moment does not matter, the reserved memory does not expire. All in all, it looks like this:
@@ -27,7 +27,7 @@ for(var index = 0; index &#x3C; 1_000_000; index++){
 </code></pre>
 
 {% hint style="info" %}
-So space is created for around one million dwarves and this space is then filled by creating the entities through `world.create`. This is fast and efficient, it only needs to allocate memory once. Of course theres also an [`Non-Generic API`](../utilities/non-generic-api.md)which accepts an `Signature` instead.
+So space is created for around one million dwarves and this space is then filled by creating the entities through `world.Create`. This is fast and efficient, it only needs to allocate memory once. Of course theres also an [`Non-Generic API`](../utilities/non-generic-api.md)which accepts an `Signature` instead.
 {% endhint %}
 
 The `world.EnsureCapacity` method works like an array or list. This means that it does not allocate memory for n additional elements, but ensures that there is space for a total of n elements.
@@ -41,7 +41,7 @@ world.Create(1_000_000, new Dwarf(), RandomPosition(), RandomVelocity());
 ```
 
 {% hint style="info" %}
-Each entity created will have exactly the same components (and exactly the same values). There is of course a [`Non-Generic API`](../utilities/non-generic-api.md) that takes a `Signature` instead and even returns a list of `Entity`!
+Each entity created will have exactly the same components (and exactly the same values). There is of course a [`Non-Generic API`](../utilities/non-generic-api.md) that takes a `Signature` instead and even writes the created `Entity`s into a `Span<Entity>` for you: `world.Create(entities.AsSpan(), signature, entities.Length)`.
 {% endhint %}
 
 ## Change
@@ -50,11 +50,11 @@ But what if you want to change all entities at once? That works too, of course, 
 
 <pre class="language-csharp"><code class="lang-csharp">// Giving our dwarfs equipment
 var allDwarfs = new QueryDescription().WithAll&#x3C;Dwarf>().WithNone&#x3C;Axe, Armor, Boots>();
-<a data-footnote-ref href="#user-content-fn-1">world.Add(in allDwarfs, new Axe(state = State.Broken), new Armor(), new Boots());</a>
+<a data-footnote-ref href="#user-content-fn-1">world.Add(in allDwarfs, new Axe(State.Broken), new Armor(), new Boots());</a>
 
 // Repairing the axe of all ours dwarfs 
 var dwarfsWithAxe = new QueryDescription().WithAll&#x3C;Dwarf, Axe>();
-world.Set(in dwarfsWithAxe, new Axe(state = State.Repaired));
+world.Set(in dwarfsWithAxe, new Axe(State.Repaired));
 
 // Deciding that our dwarfs are too heavy and they dont need any armor
 var dwarfsWithArmor = new QueryDescription().WithAll&#x3C;Armor>();

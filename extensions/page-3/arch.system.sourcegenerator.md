@@ -6,6 +6,10 @@ description: Arch.System.SourceGenerator, automatically generates queries for yo
 
 The `Arch.System.SourceGenerator` package provides some code generation utils. With them, queries can be written virtually by themselves which saves some boilerplate code.
 
+{% hint style="info" %}
+`Arch.System.SourceGenerator` 2.2.0 needs `Arch.System` 1.2.0 or newer, since the generated code uses types of it.
+{% endhint %}
+
 **Query** methods can be generated **in** [**all classes**](#user-content-fn-1)[^1] **as long as they are partial**. However it makes most sense in the [`BaseSystem`](arch.system.md). The attributes can be used to meaningfully describe what query to generate, and the query will always call the annotated method. And the best, they can even be called manually!
 
 ## Example
@@ -36,7 +40,7 @@ Let's take a look at the whole thing and what is possible with it.
 </code></pre>
 
 {% hint style="info" %}
-Again, there are attributes without generics that accept types. In addition, you can also pass an `entity` in the method signature of a `[Query]` to refer to the current entity. In addition to `ref`, you can also use `in` or `out` or omit the modifier altogether.
+Again, there are attributes without generics that accept types. In addition, you can also pass an `entity` in the method signature of a `[Query]` to refer to the current entity. Components can be passed as `ref` or `in`, or by value if you only read them.
 {% endhint %}
 
 Each method marked with `[Query]` is extended to a `Query` by the source generation and called once for each `Entity` that matches it. The method signature and additional annotations act as a filter. This means that the `MoveEntity` method from above is called for each `Entity` with `Position` and `Velocity`. We only write the method with which we process each `Entity` and what we need... and `Arch.System.SourceGenerator` takes care of the rest.&#x20;
@@ -49,12 +53,38 @@ In addition, if `BaseSystem.Update` has not been implemented itself, a `BaseSyst
 var world = World.Create();
 var movementSystem = new MovementSystem(world);
 
-myMovementSystem.Update(deltaTime);            // Calls both Querys in order automatically
-myMovementSystem.MoveEntityQuery(world);       // Manually calling the querys
-myMovementSystem.StopDeadEntitiesQuery(world);
+movementSystem.Update(deltaTime);                    // Calls both Querys in order automatically
+movementSystem.MoveEntityQuery(world, deltaTime);   // Manually calling the querys, [Data] is passed along
+movementSystem.StopDeadEntitiesQuery(world);
 ```
 
 It can be that easy, I bet that blew your mind, didn't it?
+
+## Phases and order
+
+A generated system runs its queries automatically. In which of the three [phases](arch.system.md#groups) they run, and in which order, is up to you:
+
+```csharp
+public partial class MovementSystem : BaseSystem<World, float>
+{
+    public MovementSystem(World world) : base(world) {}
+
+    [Query(Phase = SystemPhase.BeforeUpdate)]       // Update is the default phase
+    public void ResetForces(ref Force force) { ... }
+
+    [Query(Order = 1)]                              // Lower orders run first, same orders run in declaration order
+    public void Move([Data] in float time, ref Position pos, in Velocity vel) { ... }
+
+    [Query(AutoRun = false)]                        // Only generated, call MoveOnceQuery(World, ...) yourself
+    public void MoveOnce(ref Position pos) { ... }
+}
+```
+
+Derived systems with their own queries run together with the queries of their base systems.
+
+{% hint style="info" %}
+A query is only run automatically if its `[Data]` parameters are of the type the system passes to its phases (the `T` of `BaseSystem<World, T>`) and are passed by value or `in`. Otherwise the generator warns ( `ARCHSYS006` ) and you call the generated method yourself.
+{% endhint %}
 
 ## Overriding Update
 
@@ -64,28 +94,45 @@ If you use the generator as above then an `Update` method is automatically gener
 public partial class MovementSystem : BaseSystem<World, GameTime>
 {
     private readonly QueryDescription _customQuery = new QueryDescription().WithAll<Position, Velocity>();
-    public DebugSystem(World world) : base(world) { }
+    public MovementSystem(World world) : base(world) { }
 
     // Adding this will give you manual control
     public override void Update(in GameTime t)
     {
         World.Query(in _customQuery, (in Entity entity) => /** LOGIC **/ ));
-        MoveEntityQuery(World);  // Call source generated query, which calls the MoveEntity method
+        MoveEntityQuery(World, in t);  // Call source generated query, which calls the MoveEntity method
     }
 
     [Query]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void MoveEntity([Data] in float time, ref Position pos, ref Velocity vel)
+    public void MoveEntity([Data] in GameTime time, ref Position pos, ref Velocity vel)
     {
-        pos.X += time * vel.X;
-        pos.Y += time * vel.Y;
+        pos.X += (float) time.ElapsedGameTime.TotalSeconds * vel.X;
+        pos.Y += (float) time.ElapsedGameTime.TotalSeconds * vel.Y;
     }
 }
 ```
 
 {% hint style="info" %}
-If you provide the update method yourself, you must also ensure that your generated queries (in the update method) are called!
+The same goes for `BeforeUpdate` and `AfterUpdate`. If you provide a phase yourself, the generator leaves it alone and you must also ensure that your generated queries are called! The queries of a phase are still available through the generated `RunQueries(SystemPhase.Update, in data)`.
 {% endhint %}
+
+## Structural changes in queries
+
+Creating or destroying entities, or adding and removing components, while a query iterates is not safe. Add a `CommandBuffer` parameter to a query method of a system and record the changes into it:
+
+```csharp
+[Query]
+public void Kill(in Entity entity, in Health health, CommandBuffer buffer)
+{
+    if (health.Value <= 0)
+        buffer.Destroy(in entity);                  // recorded now, applied right after the query
+}
+```
+
+The generated code gives every system one buffer (the `CommandBuffer` property) and plays it back after the query. In a [`ParallelGroup`](arch.system.parallel.md) the playback waits until the whole stage is done and then runs the systems in the order they were added in. Static query methods, and methods of classes that are no `BaseSystem`, receive the buffer like any other data, you pass it to the generated method yourself.
+
+The generator also looks for **direct** structural calls in query methods and the methods they call in the same project ( `World.Destroy`, `entity.Add<T>()`, anything Arch marks with `[StructuralChange]` ). It warns with `ARCHSYS008` and makes the system run alone in a `ParallelGroup`. Calls through delegates, virtual methods and other assemblies are not found.
 
 ## Generating Queries in custom classes
 
@@ -124,6 +171,27 @@ public static void MoveEntities([Data] in float time, ref Position pos, ref Velo
     pos.Y += time * vel.Y;
 }
 ```
+
+{% hint style="warning" %}
+A parallel query method must be `static`, and its `[Data]` parameters are copied into the job, so they can not be passed by reference. The generator tells you if you forget ( `ARCHSYS003`, `ARCHSYS004` ).
+{% endhint %}
+
+This parallelizes **one** query over all your cores. To run whole **systems** at the same time, see [Parallel systems](arch.system.parallel.md).
+
+## Diagnostics
+
+The generator checks your queries while you type and tells you what is wrong, right in your IDE:
+
+| Id | Severity | Meaning |
+| --- | --- | --- |
+| ARCHSYS001 | Error | The type of a query method, or a type around it, is not `partial`. |
+| ARCHSYS002 | Error | Unsupported parameter modifier, for example an `out` component or a `ref Entity`. |
+| ARCHSYS003 | Error | A parallel query method is not `static`. |
+| ARCHSYS004 | Error | A `[Data]` parameter of a parallel query is passed by reference, it is copied into the job. |
+| ARCHSYS005 | Error | Two query methods would generate the same method. |
+| ARCHSYS006 | Warning | A query is not run automatically, because its data does not match the system. |
+| ARCHSYS007 | Error | A parameter is named `world`, which the generated method uses. |
+| ARCHSYS008 | Warning | A query changes the structure of the world while it iterates, use a `CommandBuffer` parameter. |
 
 [^1]: Also static ones, without a `BaseSystem` inheritance.&#x20;
 

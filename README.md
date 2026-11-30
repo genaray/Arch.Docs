@@ -76,7 +76,7 @@ It's actively being worked on, maintained, and comes along several [Extensions](
 
 <summary>🚢 <em><strong>SUPPORT</strong></em> </summary>
 
-Supports .NetStandard 2.1, .Net Core 8, and therefore you may use it with Unity, Godot or any other C#-Project!
+Supports .NetStandard 2.1, .Net Core 6 and 8, and therefore you may use it with Unity, Godot or any other C#-Project!
 
 </details>
 

@@ -9,7 +9,7 @@ description: >-
 When making changes to the structure of an [`Entity`](../documentation/entity.md), there are also a few things to consider. In most cases, you can simply edit an entity using `Add` and `Remove`.&#x20;
 
 ```csharp
-var entity = World.Create<Dwarf, Position, Velocity>();
+var entity = world.Create<Dwarf, Position, Velocity>();
 entity.Add<Pickaxe>(); 
 ```
 
@@ -33,7 +33,7 @@ It is therefore recommended that you always check beforehand if you cannot guara
 
 ```csharp
 var entity = GetRandomEntity();  // Returns an entirely random entity
-if(!entity.Has<Pickaxe>() entity.Add<Pickaxe>();           
+if(!entity.Has<Pickaxe>()) entity.Add<Pickaxe>();           
 if(entity.Has<Helmet>()) entity.Remove<Helmet>();         
 ```
 

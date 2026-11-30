@@ -15,6 +15,7 @@
   * [Batch and Bulk](documentation/optimizations/batch-and-bulk.md)
   * [PURE\_ECS](documentation/optimizations/pure_ecs.md)
   * [Multithreading](documentation/optimizations/multithreading.md)
+  * [JobScheduler](documentation/optimizations/jobscheduler.md)
   * [EntityData](documentation/optimizations/entitydata.md)
 * [Utilities](documentation/utilities/README.md)
   * [Component Registration](documentation/utilities/component-registration.md)
@@ -28,6 +29,7 @@
 
 * [Arch.Extended](extensions/page-3/README.md)
   * [Arch.System](extensions/page-3/arch.system.md)
+    * [Parallel systems](extensions/page-3/arch.system.parallel.md)
   * [Arch.System.SourceGenerator](extensions/page-3/arch.system.sourcegenerator.md)
   * [Arch.EventBus](extensions/page-3/arch.eventbus.md)
   * [Arch.AOT.SourceGenerator](extensions/page-3/arch.aot.sourcegenerator.md)

@@ -8,7 +8,7 @@ description: >-
 
 There you are again! I've missed you already, we haven't seen each other for a long time. I beg your pardon? You're asking what's behind Arch and an ECS? Then you'd better buckle up.
 
-Arch is an [Entity-Component System](https://www.wikiwand.com/en/Entity_component_system) (ECS) which is an architectural pattern that favors composition over inheritance. [**Entities**](entity.md) are small, unique identifiers, and [**Components**](entity.md#changing-lives) are data attached to them. The term [**Systems**](query.md) often refers to the logic that operates on this data.
+Arch is an [Entity-Component System](https://www.wikiwand.com/en/Entity_component_system) (ECS) which is an architectural pattern that favors composition over inheritance. [**Entities**](entity.md) are small, unique identifiers, and [**Components**](entity.md#change) are data attached to them. The term [**Systems**](query.md) often refers to the logic that operates on this data.
 
 ## ECS in a nutshell
 
@@ -48,7 +48,7 @@ You specify a delegate/lambda to tell Arch how to process the data. There are of
 
 <summary>Component data is always kept contiguous in Memory.</summary>
 
-Structurally identical entities are packed into archetypes and chunks to improve cache locality. Each chunk is a memory block of exactly 64KB that is loaded quickly and efficiently into the L1 cache to improve performance.
+Structurally identical entities are packed into archetypes and chunks to improve cache locality. Each chunk is a memory block of 16KB by default that is loaded quickly and efficiently into the L1 cache to improve performance.
 
 </details>
 
@@ -82,9 +82,9 @@ Arch is from the community for the community. You can participate, create forks,
 
 <details>
 
-<summary><a href="concepts.md#archetypes-and-chunks">Archetypes &#x26; Chunks</a></summary>
+<summary><a href="archetypes-and-chunks.md">Archetypes &#x26; Chunks</a></summary>
 
-Arch not only has archetypes but also chunks. This sets it apart from many other ECSs. Each archetype has several chunks. Chunks themselves are 64KB memory blocks and contain the entities and their components directly. The big advantage of this is that it is more efficient to iterate and allocate. Fast, efficient and memory friendly.
+Arch not only has archetypes but also chunks. This sets it apart from many other ECSs. Each archetype has several chunks. Chunks themselves are 16KB memory blocks by default and contain the entities and their components directly. The big advantage of this is that it is more efficient to iterate and allocate. Fast, efficient and memory friendly.
 
 </details>
 
@@ -106,7 +106,7 @@ You don't feel like writing delegates to edit entities? Don't worry, arch has yo
 
 <details>
 
-<summary><a href="concepts.md#bulk-and-batch">Bulk &#x26; Batch</a></summary>
+<summary><a href="optimizations/batch-and-bulk.md">Bulk &#x26; Batch</a></summary>
 
 It is also possible to create, change and delete entities in bulk. This is even more efficient than doing this for each entity individually, Arch is incredibly efficient.
 
@@ -116,13 +116,13 @@ It is also possible to create, change and delete entities in bulk. This is even 
 
 <summary><a href="optimizations/multithreading.md">Multithreading &#x26; Jobs</a></summary>
 
-For even more efficiency and large amounts of data and entities, there is multithreading and jobs. The best thing about it, without creating garbage. Arch has its own JobScheduler that was written just for this purpose. This allows you to bring your huge worlds to life even better!
+For even more efficiency and large amounts of data and entities, there is multithreading and jobs. The best thing about it, without creating garbage. Arch has its own [JobScheduler](optimizations/jobscheduler.md) that was written just for this purpose. This allows you to bring your huge worlds to life even better!
 
 </details>
 
 <details>
 
-<summary><a href="concepts.md#commandbuffer">CommandBuffer</a></summary>
+<summary><a href="utilities/commandbuffer.md">CommandBuffer</a></summary>
 
 You don't want to make changes to entities immediately but only later? No problem! Arch has even taken this into consideration: with the CommandBuffer you can postpone these changes and execute them at a later time.
 
@@ -130,7 +130,7 @@ You don't want to make changes to entities immediately but only later? No proble
 
 <details>
 
-<summary><a href="concepts.md#events">Events</a></summary>
+<summary><a href="utilities/events.md">Events</a></summary>
 
 Entity events are one of the things that are not included by default in the nugget, but you can easily enable them through the source code using a flag! You only pay for what you use!
 

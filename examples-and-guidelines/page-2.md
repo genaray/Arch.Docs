@@ -58,7 +58,7 @@ You have to be careful here. It is generally recommended **NOT** to change the s
 This is where it gets interesting and fun. Let's take a look at this case.
 
 ```csharp
-world.Query(queryDesc, (in Entity entity, ref Dwarf dwarf) => {
+world.Query(queryDesc, (Entity entity, ref Dwarf dwarf) => {
     
     if(!CanDeleteDwarf()) return;  // A random chance
     world.Destroy(RandomDwarf());
@@ -69,10 +69,22 @@ world.Query(queryDesc, (in Entity entity, ref Dwarf dwarf) => {
 This won't work and will lead to issues. We are iterating over all `Dwarfs` and deleting one randomly. When an `Entity` is deleted, the last entity from the [`Archetype`](../documentation/archetypes-and-chunks.md) takes the place of the deleted entity to keep the list without gaps. In this case, it can happen that we iterate over an entity twice because it takes the place of the deleted entity during the iteration
 {% endhint %}
 
-In such a case, we should use the [`CommandBuffer`](../documentation/utilities/commandbuffer.md) or maintain our own list of entities, which we then delete ourselves **after** the `Query`. What works, however, is if we have a deterministic order when deleting.
+In such a case, we should use the [`CommandBuffer`](../documentation/utilities/commandbuffer.md) or maintain our own list of entities, which we then delete ourselves **after** the `Query`.
 
 ```csharp
-world.Query(queryDesc, (in Entity entity, ref Dwarf dwarf) => {
+var commandBuffer = new CommandBuffer();
+world.Query(queryDesc, (Entity entity, ref Dwarf dwarf) => {
+
+    if(!CanDeleteDwarf()) return;  // A random chance
+    commandBuffer.Destroy(entity);
+});
+commandBuffer.Playback(world);     // The dwarfs die here, after the query
+```
+
+What works, however, is if we have a deterministic order when deleting.
+
+```csharp
+world.Query(queryDesc, (Entity entity, ref Dwarf dwarf) => {
     world.Destroy(entity);
 });
 ```
@@ -84,7 +96,7 @@ This is fine, we iterate all `Dwarfs` one by one and all of them are being delet
 What also works, of course, is deleting entities in a query that we are not currently iterating over.
 
 ```csharp
-world.Query(queryDesc, (in Entity entity, ref Dwarf dwarf) => {
+world.Query(queryDesc, (Entity entity, ref Dwarf dwarf) => {
     world.Destroy(RandomElf());
 });
 ```

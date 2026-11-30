@@ -11,7 +11,7 @@ In many cases, it is simply not enough to work with data on the entities alone. 
 The easiest way is to transfer the value directly to the [query](../query.md). This is called **Closure**. It is simple, but not particularly efficient. For most purposes, however, it will suffice.
 
 <pre class="language-csharp"><code class="lang-csharp"><a data-footnote-ref href="#user-content-fn-1">var intruderPosition = DetectIntruder();</a>
-World.Query(in queryDesc, (ref Position pos, ref Velocity vel) => {
+world.Query(in queryDesc, (ref Position pos, ref Velocity vel) => {
     <a data-footnote-ref href="#user-content-fn-2">MoveTowards(ref pos, ref vel, intruderPosition);</a>
 });
 </code></pre>
@@ -22,9 +22,11 @@ Allocates the passed value on the heap with each call. **Produces garbage** that
 
 Alternatively, you can cache the `static` value, which **avoids** the **allocation**. This is not possible everywhere, but where it works, it works wonderfully.
 
-<pre class="language-csharp"><code class="lang-csharp">var intruderPosition = DetectIntruder();
-World.Query(in queryDesc, <a data-footnote-ref href="#user-content-fn-3">static</a> (ref Position pos, ref Velocity vel) => {
-    MoveTowards(ref pos, ref vel, intruderPosition);
+<pre class="language-csharp"><code class="lang-csharp">private static Position IntruderPosition;  // Somewhere in your class
+
+IntruderPosition = DetectIntruder();
+world.Query(in queryDesc, <a data-footnote-ref href="#user-content-fn-3">static</a> (ref Position pos, ref Velocity vel) => {
+    MoveTowards(ref pos, ref vel, IntruderPosition);
 });
 </code></pre>
 
@@ -46,8 +48,8 @@ private struct VelocityUpdate: IForEach<Position, Velocity>
     }
 }
 
-var velUpdate = new VelocityUpdate{ IntruderPosition = DetectIntruder(); };
-World.InlineQuery<VelocityUpdate, Position, Velocity>(in queryDesc, ref velUpdate);
+var velUpdate = new VelocityUpdate{ IntruderPosition = DetectIntruder() };
+world.InlineQuery<VelocityUpdate, Position, Velocity>(in queryDesc, ref velUpdate);
 ```
 
 {% hint style="success" %}
@@ -64,7 +66,7 @@ You can now iterate **archetypes** and **chunks** yourself, which removes any ab
 
 <pre class="language-csharp"><code class="lang-csharp">var intruderPosition = DetectIntruder();
 var queryDesc = new QueryDescription().WithAll&#x3C;Position, Velocity>();
-<a data-footnote-ref href="#user-content-fn-4">var query = World.Query(in queryDesc);</a>
+<a data-footnote-ref href="#user-content-fn-4">var query = world.Query(in queryDesc);</a>
 
 foreach (ref var chunk in query)
 {

@@ -21,12 +21,12 @@ This compile-time-static method registers the component and returns its meta dat
 {% endhint %}
 
 ```csharp
-var componentType = ComponentRegistry.GetComponentType(typeof(Dwarf));
+var componentType = Component.GetComponentType(typeof(Dwarf));
 var sameComponentType = (ComponentType)typeof(Dwarf);
 ```
 
 {% hint style="info" %}
-However, it is slower than the generic variant. An alternative to this is the `ArrayRegistry`, which is also used to access meta data, it uses the `ComponentRegistry` under the hood.
+However, it is slower than the generic variant. If the component is not registered yet, it is registered on the fly.
 {% endhint %}
 
 And we have already received the `ComponentType` without knowing it at runtime. Practical, isn't it? Well, we're almost there, but there's one more important thing.
@@ -48,9 +48,9 @@ A `Signature` is therefore used in many different places. Among other things, it
 
 ```csharp
 var queryDesc = new QueryDescription(
-    all: new Signature(typeof(Dwarf), typeof(Velocity), typeof(Position));
-    any: Signature.Null;
-    none: Signature.Null;
+    all: new Signature(typeof(Dwarf), typeof(Velocity), typeof(Position)),
+    any: Signature.Null,
+    none: Signature.Null
 );
 world.Query(in queryDesc, entity => {});
 ```
@@ -66,20 +66,20 @@ You should have the basics down now, right? Otherwise there are many other cases
 var signature = new Signature(typeof(Dwarf), typeof(Position), typeof(Velocity));
 var dwarf = world.Create(signature);
 
-// Telepor the dwarf
-var position = dwarf.Get(typeof(Position));
+// Telepor the dwarf, the component comes boxed as an object
+var position = (Position)dwarf.Get(typeof(Position));
 
 position.X++;
 position.Y++;
 
 // Force him to move on its own
-dwarf.Set(typeof(Position), position);
+dwarf.Set((object)position);
 
 // Give the dwarf a pickaxe and make him sad by taking it away
-if(!dwarf.Has(typeof(Pickaxe))) dwarf.Add(typeof(Pickaxe), new Pickaxe());
-dwarf.Remove(typeof(Pickaxe));
+if(!dwarf.Has(typeof(Pickaxe))) dwarf.Add((object)new Pickaxe());
+world.Remove(dwarf, typeof(Pickaxe));
 ```
 
 What more could you want? Now you can manage and command your entities generically and without a generic API, a bright future lies ahead of you!&#x20;
 
-[^1]: It is also possible to obtain the `ComponentType` from several `Types` at the same time: `Component<Dwarf, Pickaxe>.ComponentType;`
+[^1]: It is also possible to obtain the `ComponentType`s of several `Types` at the same time, as a `Signature`: `Component<Dwarf, Pickaxe>.Signature;`

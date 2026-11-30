@@ -11,7 +11,7 @@ A `Query` is a view of the [World](world.md) and **targets a specific set of** [
 A normal iteration targets entities **WITH** specific components. In this example, we want to iterate over all entities that have `Position` and `Velocity` to move them.
 
 <pre class="language-csharp"><code class="lang-csharp">// Creating many different entities
-for(var index = 0; index &#x3C; 1_000, index++){
+for(var index = 0; index &#x3C; 1_000; index++){
     world.Create(new Dwarf(), new Position(0,0), new Velocity(1,1), new Pickaxe());
     world.Create(new Elf(), new Position(0,0), new Velocity(1,1), new Bow());
     world.Create(new Human(), new Position(0,0), new Velocity(1,1), new Pickaxe(), new Sword());
@@ -37,8 +37,8 @@ But what if we need more filters to have all entities except some specific ones?
 
 ```csharp
 // Targets entities with a pickaxe that are not Elven. So humans and dwarves.
-var letDwarfsAndHumansMine = new QueryDescription().WithAll<Pickaxe>().None<Elf>();
-world.Query(in movementQuery, (ref Pickaxe pickaxe) => {
+var letDwarfsAndHumansMine = new QueryDescription().WithAll<Pickaxe>().WithNone<Elf>();
+world.Query(in letDwarfsAndHumansMine, (ref Pickaxe pickaxe) => {
     var rock = FindNextRock();
     MineSomeOres(pickaxe, rock);
 });
@@ -55,10 +55,10 @@ But there is another important filter. Imagine we are attacked and we now want t
 ```csharp
 // Targets entities with either a bow or sword. So elves and humans. 
 var letElvesAndHumansPatrol = new QueryDescription().WithAny<Bow, Sword>();
-world.Query(in movementQuery, (Entity entity) => {
+world.Query(in letElvesAndHumansPatrol, (Entity entity) => {
     
-    ref var bow = entity.TryGet<Bow>(out var hasBow);
-    ref var sword = entity.TryGet<Sword>(out var hasSword);
+    ref var bow = ref entity.TryGetRef<Bow>(out var hasBow);
+    ref var sword = ref entity.TryGetRef<Sword>(out var hasSword);
 
     if(EnemyNearby()){
         if(hasBow) bow.Attack();
@@ -73,7 +73,7 @@ There is another case of filters. Sometimes we want to search for entities that 
 
 ```csharp
 // New breed of dwarfs, too weak to wear pickaxes
-for(var index = 0; index < 1_000, index++){
+for(var index = 0; index < 1_000; index++){
     world.Create(new Dwarf(), new Position(0,0), new Velocity(1,1));
 }
 ```
@@ -82,7 +82,7 @@ You want to give them an exclusive task. But how do we tell them apart from the 
 
 ```csharp
 var firstQueryDesc = new QueryDescription().WithAll<Dwarf, Position, Velocity>();
-var secondQueryDesc = new QueryDescription().WithAll<Dwarf, Position, Velocity>().None<Pickaxe>();
+var secondQueryDesc = new QueryDescription().WithAll<Dwarf, Position, Velocity>().WithNone<Pickaxe>();
 ```
 
 {% hint style="danger" %}
@@ -98,6 +98,26 @@ world.Query(in makeWeakDwarfsExile, (Entity entity) => {
     Exile(entity);
 });
 ```
+
+## Count and reuse
+
+Sometimes you do not want to iterate at all, you only want to know how many entities match, or you want to collect them. And if you run the same query over and over, you can keep the `Query` that the world gives you instead of passing the `QueryDescription` each time.
+
+```csharp
+var weakDwarfs = world.CountEntities(in makeWeakDwarfsExile);   // How many are there?
+
+var exiles = new Entity[weakDwarfs];
+world.GetEntities(in makeWeakDwarfsExile, exiles);              // Collect them
+
+// Keep the query and reuse it, Arch does not need to look it up again
+var movement = world.Query(in movementQuery);
+var movingEntities = movement.CountEntities();
+world.Query(movement, (ref Position pos, ref Velocity vel) => pos += vel);
+```
+
+{% hint style="info" %}
+The `Query` can be passed to the other [`Query-Variants`](optimizations/query-techniques.md) as well, for example to `InlineQuery` and `InlineChunkQuery`.
+{% endhint %}
 
 Next, perhaps we should take a look at what's under the hood of Arch.
 

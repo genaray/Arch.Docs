@@ -27,11 +27,8 @@ And it will generate a registration-module like this:
       [ModuleInitializer]
       public static void Initialize()
       {
-	  <a data-footnote-ref href="#user-content-fn-1">ComponentRegistry.Add(new ComponentType(ComponentRegistry.Size + 1, typeof(Velocity), Unsafe.SizeOf&#x3C;Velocity>(), false);</a>
-          ArrayRegistry.Add&#x3C;Velocity>();
-          
-          ComponentRegistry.Add(new ComponentType(ComponentRegistry.Size + 1, typeof(Transform), Unsafe.SizeOf&#x3C;Transform>(), false);
-          <a data-footnote-ref href="#user-content-fn-2">ArrayRegistry.Add&#x3C;Transform>();</a>
+          <a data-footnote-ref href="#user-content-fn-1">ArrayRegistry.Add&#x3C;Velocity>();</a>
+          ArrayRegistry.Add&#x3C;Transform>();
       }
    }
 }
@@ -43,6 +40,4 @@ If you prefer to do the whole thing manually, have a look [here](../../documenta
 
 Notice the `[ModuleInitializer]`? The generated class will automatically be called upon application start to register the components.
 
-[^1]: Registers the component in the `ComponentRegistry.`&#x20;
-
-[^2]: Registers the component in the `ArrayRegistry`, this is important for providing native AOT arrays of the component type.&#x20;
+[^1]: Registers the component in the `ArrayRegistry`, this is important for providing native AOT arrays of the component type.&#x20;

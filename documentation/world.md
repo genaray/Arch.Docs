@@ -26,7 +26,7 @@ Best of all, you can create any number of worlds with almost infinite entities. 
 You can also customize the world a little to suit your needs, for example the initial capacity or how big the [`chunks`](archetypes-and-chunks.md) should be:
 
 <pre class="language-csharp"><code class="lang-csharp">var customizedWorld = World.Create(
-<strong>    chunkSizeInBytes: 16_382,              // The base size of each chunk
+In Arch<strong>    chunkSizeInBytes: 16_384,              // The base size of each chunk
 </strong><strong>    minimumAmountOfEntitiesPerChunk: 100,  // The base amount of entities per chunk
 </strong><strong>    archetypeCapacity: 8,                  // The initial size of the archetype array
 </strong><strong>    entityCapacity: 64                     // The initial amount of entities
@@ -35,6 +35,12 @@ You can also customize the world a little to suit your needs, for example the in
 
 {% hint style="info" %}
 Adjusting this is not absolutely necessary, but can be quite helpful. These are always initial values that Arch uses as a guide. It may well be that Arch deviates upwards in some cases, especially with the `chunkSizeInBytes` or the `minimumAmountOfEntitiesPerChunk`.
+{% endhint %}
+
+If you want the same values for all your worlds, you do not have to pass them every time. Set `World.DefaultChunkSizeInBytes` (16 KB by default) and `World.DefaultMinimumAmountOfEntitiesPerChunk` (100 by default) once at startup and every world created afterwards uses them.
+
+{% hint style="info" %}
+Larger chunks can iterate really big worlds faster, but every archetype allocates at least one chunk. Worlds that already exist keep their values.
 {% endhint %}
 
 ## Good to know
