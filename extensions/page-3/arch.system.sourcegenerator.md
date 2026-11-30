@@ -149,7 +149,7 @@ public void Kill(in Entity entity, in Health health, CommandBuffer buffer)
 }
 ```
 
-The generated code gives every system one buffer (the `CommandBuffer` property) and plays it back after the query. In a [`ParallelGroup`](arch.system.parallel.md) the playback waits until the whole stage is done and then runs the systems in the order they were added in. Static query methods, and methods of classes that are no `BaseSystem`, receive the buffer like any other data, you pass it to the generated method yourself.
+The generated code gives every system one buffer (the `CommandBuffer` property) and plays it back after the query. In a [`ParallelGroup`](arch.system.parallel.md) the playback waits until [nothing else runs](arch.system.parallel.md#when-are-the-commands-applied), and applies the commands of the systems in the order they were added in. Static query methods, and methods of classes that are no `BaseSystem`, receive the buffer like any other data, you pass it to the generated method yourself.
 
 The generator also looks for **direct** structural calls in query methods and the methods they call in the same project ( `World.Destroy`, `entity.Add<T>()`, anything Arch marks with `[StructuralChange]` ). It warns with `ARCHSYS008` and makes the system run alone in a `ParallelGroup`. Calls through delegates, virtual methods and other assemblies are not found.
 

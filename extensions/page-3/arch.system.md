@@ -132,7 +132,7 @@ var _systems = new Group<float>("Systems",
 ```
 
 {% hint style="info" %}
-If you use the [source generator](arch.system.sourcegenerator.md), you do not even need that: a query method just asks for a `CommandBuffer` parameter and the generated code plays it back after the query.
+If you use the [source generator](arch.system.sourcegenerator.md), you do not even need that: a query method just asks for a `CommandBuffer` parameter and the generated code plays it back after the query. In a [`ParallelGroup`](arch.system.parallel.md#when-are-the-commands-applied) a `CommandBufferSystem` is also a sync point: everything in front of it is done when it plays back.
 {% endhint %}
 
 ## Measuring your systems
