@@ -48,7 +48,7 @@ You specify a delegate/lambda to tell Arch how to process the data. There are of
 
 <summary>Component data is always kept contiguous in Memory.</summary>
 
-Structurally identical entities are packed into archetypes and chunks to improve cache locality. Each chunk is a memory block of 16KB by default that is loaded quickly and efficiently into the L1 cache to improve performance.
+Structurally identical entities are packed into archetypes and chunks to improve cache locality. Each chunk is a memory block of 16KB by default, so memory grows and shrinks in small steps and the components of the entities in it are read one after another.
 
 </details>
 
@@ -84,7 +84,7 @@ Arch is from the community for the community. You can participate, create forks,
 
 <summary><a href="archetypes-and-chunks.md">Archetypes &#x26; Chunks</a></summary>
 
-Arch not only has archetypes but also chunks. This sets it apart from many other ECSs. Each archetype has several chunks. Chunks themselves are 16KB memory blocks by default and contain the entities and their components directly. The big advantage of this is that it is more efficient to iterate and allocate. Fast, efficient and memory friendly.
+Arch not only has archetypes but also chunks. This sets it apart from many other ECSs. Each archetype has several chunks. Chunks themselves are 16KB memory blocks by default and contain the entities and their components directly. The big advantage of this is that your world can grow and shrink in small steps without copying huge arrays, and that the chunks can be handed to several threads. Fast, efficient and memory friendly.
 
 </details>
 

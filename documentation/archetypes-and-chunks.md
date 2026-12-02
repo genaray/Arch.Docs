@@ -45,12 +45,16 @@ So now you've learnt what an **archetype** is. But what is this **chunk** that w
 
 Well, while **archetypes do the grouping**, **chunks** are the place where the **entities** and their **components** are **stored in memory**. This also happens under the bonnet and you don't notice much of it.
 
-Each chunk has **16KB of memory** by default which is used entirely for entities and their components. This amount of data fits perfectly into an **L1 cache** and is therefore loaded incredibly quickly and efficiently when the entities and components are enumerated.&#x20;
+Each chunk has **16KB of memory** by default which is used entirely for entities and their components. The components of the entities in a chunk lie right next to each other, so they are read one after another when the entities and components are enumerated. Chunks are also the pieces that [**parallel queries**](optimizations/multithreading.md) hand to your threads.&#x20;
 
 Another advantage is that **each archetype has N chunks**, so new chunks can be quickly **allocated** for more entities or existing chunks can be **trimmed** to free up memory. The best of the best to keep your world running!
 
 {% hint style="info" %}
 The size of the chunks adapts dynamically, the **default** base size is **16KB** but the archetype decides based on the composition of the entities whether larger chunks might make sense. **If too few entities fit into a chunk, all chunks are enlarged to the next largest multiple of the base size.** The base chunk size and the minimum number of entities that fit into each chunk can be adjusted when creating the [`World`](world.md).
+{% endhint %}
+
+{% hint style="success" %}
+With **very many entities** a bigger chunk can be faster. In our benchmark with 1,000,000 entities and two components, 64KB chunks iterated as fast as one big array, while the 16KB default was about a third slower. The downside is that every archetype reserves at least one chunk, so more archetypes use more memory. For worlds with fewer entities the default is just as fast. You set the size with `chunkSizeInBytes` when you create the [`World`](world.md).
 {% endhint %}
 
 [^1]: Creates a dwarf entity which is in an archetype containing all entities with exactly the same components.

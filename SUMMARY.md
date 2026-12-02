@@ -37,6 +37,7 @@
   * [Arch.Persistence](extensions/page-3/arch.persistence.md)
   * [Arch.Relationships](extensions/page-3/arch.relationships.md)
   * [Arch.Extended.Inspector](extensions/page-3/arch.extended.inspector.md)
+* [Arch.JobScheduler](extensions/arch.jobscheduler.md)
 
 ## 💡 Examples & Guidelines
 
@@ -60,3 +61,4 @@
 
 * [Roadmap](misc/page-4.md)
 * [FAQ](misc/faq.md)
+* [Comparison](misc/comparison.md)
