@@ -62,3 +62,4 @@
 * [Roadmap](misc/page-4.md)
 * [FAQ](misc/faq.md)
 * [Comparison](misc/comparison.md)
+* [Benchmarks](misc/benchmarks.md)
