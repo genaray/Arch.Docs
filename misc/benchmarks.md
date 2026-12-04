@@ -30,23 +30,23 @@ Adds the value of one component to the other one, in µs, **lower is better**.
 
 | Variant | µs |
 | --- | ---: |
-| Frent, SIMD | 10.5 |
-| **Arch, chunk loop with SIMD** | **11.0** |
+| Frent, SIMD | 10.1 |
+| **Arch, chunk loop with SIMD** | **10.5** |
 | Friflo, SIMD | 11.2 |
-| **Arch, parallel chunk query with SIMD** | **27.7** |
-| **Arch, parallel query** | **30.3** |
-| Frent, `QueryInline` | 31.6 |
-| **Arch, chunk loop with `Span`** | **45.6** |
-| Friflo, chunks | 51.1 |
-| Arch, chunk loop with `Unsafe.Add` | 56.2 |
-| Arch, source generated (`Arch.System.SourceGenerator`) | 70.4 |
-| Arch, `InlineQuery` | 71.7 |
-| Frent, `QueryDelegate` | 162.4 |
-| Arch, `Query` with a delegate | 193.8 |
-| Svelto.ECS | 216.5 |
-| DefaultEcs, `EntitySetSystem` | 226.0 |
+| **Arch, parallel query** | **25.8** |
+| **Arch, parallel chunk query with SIMD** | **27.1** |
+| **Arch, chunk loop with `Unsafe.Add`** | **28.1** |
+| Frent, `QueryInline` | 31.7 |
+| Arch, `InlineQuery` | 38.6 |
+| Arch, source generated (`Arch.System.SourceGenerator`) | 39.0 |
+| **Arch, chunk loop with `Span`** | **42.1** |
+| Friflo, chunks | 53.4 |
+| Arch, `Query` with a delegate | 152.1 |
+| Frent, `QueryDelegate` | 182.6 |
+| Svelto.ECS | 190.3 |
+| DefaultEcs, `EntitySetSystem` | 225.9 |
 
-The delegate variants depend on the dynamic PGO of the JIT, which is off in this run. With the default JIT settings Arch's delegate query took 60.6 µs and Frent's 40.9 µs.
+`InlineQuery` and the generated code are now 1.2 times as slow as Frent's inline query (they were 2.3 times), the `Unsafe.Add` chunk loop is faster than it. The delegate variants depend on the dynamic PGO of the JIT, which is off in this run. With the default JIT settings Arch's delegate query took 60.6 µs and Frent's 40.9 µs.
 
 ### Creating entities
 
@@ -54,17 +54,17 @@ Creating 100,000 entities in a new world, in ms.
 
 | Variant | ms |
 | --- | ---: |
-| **Arch, one by one with a `Signature`** | **1.28** |
-| **Arch, bulk (`Create<T0, T1>(amount)`)** | **1.37** |
-| **Arch, one by one with `ComponentType[]`** | **2.36** |
-| **Arch, one by one with values (`Create(new T0(), new T1())`)** | **2.37** |
-| **Arch, one by one generic (`Create<T0, T1>()`)** | **2.40** |
+| **Arch, bulk (`Create<T0, T1>(amount)`)** | **1.01** |
+| **Arch, one by one with a `Signature`** | **1.32** |
+| **Arch, one by one generic (`Create<T0, T1>()`)** | **2.07** |
+| **Arch, one by one with values (`Create(new T0(), new T1())`)** | **2.17** |
+| **Arch, one by one with `ComponentType[]`** | **2.26** |
 | Frent, bulk | 2.70 |
-| Friflo, from a resolved archetype | 3.65 |
-| Frent, one by one | 6.38 |
-| Friflo, `CreateEntity(new T0(), new T1())` | 6.74 |
-| DefaultEcs | 12.78 |
-| Svelto.ECS | 48.38 |
+| Friflo, from a resolved archetype | 3.69 |
+| Friflo, `CreateEntity(new T0(), new T1())` | 6.52 |
+| Frent, one by one | 6.55 |
+| DefaultEcs | 11.47 |
+| Svelto.ECS | 39.79 |
 
 ### Destroying entities
 
@@ -72,12 +72,12 @@ Destroying entities in the order they were created, in ms.
 
 | Variant | 100,000 entities | 1,000,000 entities |
 | --- | ---: | ---: |
-| **Arch, by query (`Destroy(in QueryDescription)`)** | **0.52** | **6.0** |
-| DefaultEcs | 2.41 | 49.2 |
-| Friflo | 2.44 | 37.4 |
-| Arch, one by one | 3.50 | 33.7 |
-| Frent | 3.96 | 33.1 |
-| Svelto.ECS | 18.7 | 178.4 |
+| **Arch, by query (`Destroy(in QueryDescription)`)** | **0.53** | **5.7** |
+| DefaultEcs | 2.34 | 41.4 |
+| Friflo | 2.49 | 25.2 |
+| Arch, one by one | 2.97 | 31.8 |
+| Frent | 3.71 | 31.3 |
+| Svelto.ECS | 16.1 | 174.3 |
 
 ### Adding and removing components
 
@@ -85,13 +85,13 @@ Adding a third component to every entity and removing it again, in ms.
 
 | Variant | 100,000 entities | 1,000,000 entities |
 | --- | ---: | ---: |
-| **Arch, by query** | **0.51** | **11.5** |
-| DefaultEcs | 1.79 | 19.4 |
-| Frent | 4.59 | 48.9 |
-| Friflo | 5.09 | 55.3 |
-| Arch, one by one | 9.44 | 104.9 |
+| **Arch, by query** | **0.45** | **9.3** |
+| DefaultEcs | 1.63 | 18.0 |
+| Frent | 4.25 | 44.5 |
+| Friflo | 4.86 | 49.4 |
+| Arch, one by one | 9.24 | 92.3 |
 
-By query Arch is 3.5 times faster than DefaultEcs and 9 times faster than Frent with 100,000 entities. **One by one it is the weakest spot:** about 2 times slower than Frent and Friflo and 5 times slower than DefaultEcs. DefaultEcs keeps every component in its own pool and moves nothing, Arch moves the entity to another archetype. This is not a warm up effect, it stays the same with the default JIT settings.
+By query Arch is 3.6 times faster than DefaultEcs and 9.4 times faster than Frent with 100,000 entities. **One by one it is the weakest spot:** about 2 times slower than Frent and Friflo and almost 6 times slower than DefaultEcs. DefaultEcs keeps every component in its own pool and moves nothing, Arch moves the entity to another archetype. This is not a warm up effect, it stays the same with the default JIT settings.
 
 ### Reading and writing components
 
@@ -99,13 +99,13 @@ Reads one component and writes another one of every entity, in µs.
 
 | Variant | Creation order | Random order |
 | --- | ---: | ---: |
-| Friflo | 585 | 1,035 |
-| Frent | 633 | 1,134 |
-| **Arch, [EntityData](../documentation/optimizations/entitydata.md) looked up once** | **704** | **1,142** |
-| DefaultEcs | 734 | 1,442 |
-| Arch, `World.Get` / `World.Set` | 803 | 1,300 |
-| Arch, `entity.Get` / `entity.Set` | 915 | 1,500 |
-| Svelto.ECS | 6,770 | 11,892 |
+| Friflo | 522 | 983 |
+| Frent | 606 | 1,127 |
+| **Arch, [EntityData](../documentation/optimizations/entitydata.md) looked up once** | **659** | **1,161** |
+| DefaultEcs | 674 | 1,339 |
+| Arch, `World.Get` / `World.Set` | 763 | 1,272 |
+| Arch, `entity.Get` / `entity.Set` | 858 | 1,514 |
+| Svelto.ECS | 6,069 | 9,350 |
 
 ### Chunk size
 
@@ -113,13 +113,13 @@ Iterating 1,000,000 entities with two components, in µs. Frent and Friflo store
 
 | Variant | 16 KB (default) | 64 KB | 256 KB |
 | --- | ---: | ---: | ---: |
-| Arch, `Span` loop | 541 | 567 | **455** |
-| Arch, SIMD | 274 | 214 | **188** |
-| Friflo, chunks | 641 | 580 | 554 |
-| Friflo, SIMD | 223 | 183 | 182 |
-| Frent, SIMD | 191 | 175 | 182 |
+| Arch, `Span` loop | 498 | 435 | **419** |
+| Arch, SIMD | 223 | 189 | **167** |
+| Friflo, chunks | 508 | 516 | 492 |
+| Friflo, SIMD | 166 | 169 | 163 |
+| Frent, SIMD | 167 | 168 | 167 |
 
-With 256 KB chunks Arch's SIMD loop is within 3% of Frent and as fast as Friflo, and its `Span` loop is 18% faster than Friflo's chunk loop. With the default 16 KB the SIMD loop is 44% behind Frent. The single runs vary by about 10% at this size. A plain loop over one big array against Arch's chunks gives the same picture: 16 KB chunks cost 32% with 1,000,000 entities, 64 KB are equal and 256 KB are 5% faster.
+With 256 KB chunks Arch's SIMD loop is as fast as Frent and within 3% of Friflo, and its `Span` loop is 15% faster than Friflo's chunk loop. With the default 16 KB the SIMD loop is 34% behind Frent. The single runs vary by about 10% at this size. A plain loop over one big array against Arch's chunks gives the same picture: 16 KB chunks cost 32% with 1,000,000 entities, 64 KB are equal and 256 KB are 5% faster.
 
 ### Growing and giving memory back
 
@@ -127,10 +127,10 @@ Creating 1,000,000 entities one by one in a new world **without reserving memory
 
 | Library | Time | Allocated | Full collections (gen 2) |
 | --- | ---: | ---: | ---: |
-| **Arch** | **27.3 ms** | **42 MB** | **0** |
-| Frent | 50.2 ms | 76 MB | 2 |
-| Friflo | 48.1 ms | 72 MB | 4 |
-| DefaultEcs | 121.3 ms | 127 MB | 3 |
+| **Arch** | **25.1 ms** | **42 MB** | **0** |
+| Frent | 47.0 ms | 76 MB | 2 |
+| Friflo | 41.8 ms | 72 MB | 4 |
+| DefaultEcs | 118.4 ms | 127 MB | 3 |
 
 1,000,000 entities are created, 95% are destroyed and the managed memory is measured after a full garbage collection, in MB:
 
