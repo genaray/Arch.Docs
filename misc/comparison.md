@@ -144,7 +144,7 @@ With **256 KB chunks** Arch's SIMD loop is within 3% of Frent and as fast as Fri
 
 ### Entities that are scattered
 
-What if the entities you iterate are not stored next to each other? That happens in every game that creates, destroys and changes entities over time. The same iteration with padding between the entities, in microseconds:
+What if the entities you iterate are not stored next to each other? That happens in every game that creates, destroys and changes entities over time. The same iteration with padding between the entities, in microseconds, measured with the reduced [Ecs.CSharp.Benchmark](https://github.com/Doraku/Ecs.CSharp.Benchmark) (a separate benchmark, so the absolute numbers differ from the table above):
 
 | Library | Next to each other | Scattered | Slower by |
 | --- | ---: | ---: | ---: |

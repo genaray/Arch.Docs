@@ -158,7 +158,7 @@ We expected chunks to make single creates smoother, since nothing is copied. The
 
 ### Entities that are scattered
 
-The same iteration when the entities were created, destroyed and changed over time (padding between them), in µs. From the reduced [Ecs.CSharp.Benchmark](https://github.com/Doraku/Ecs.CSharp.Benchmark):
+The same iteration when the entities were created, destroyed and changed over time (padding between them), in µs. From the reduced [Ecs.CSharp.Benchmark](https://github.com/Doraku/Ecs.CSharp.Benchmark), a separate benchmark with other components, so the absolute numbers differ from the iteration table above:
 
 | Framework | Next to each other | Scattered | Slower by |
 | --- | ---: | ---: | ---: |
