@@ -14,12 +14,13 @@ description: Arch.System, a basis for nesting logic in systems.
 
 <pre class="language-csharp"><code class="lang-csharp">public class MovementSystem : <a data-footnote-ref href="#user-content-fn-1">BaseSystem&#x3C;World, float></a>
 {
-    private QueryDescription _desc = new QueryDescription().WithAll&#x3C;Position, Velocity>();
+    
     public MovementSystem(World world) : base(world) {}
     
     // Can be called once per frame
     public override void Update(in <a data-footnote-ref href="#user-content-fn-2">float deltaTime</a>)
     {
+        var query = new QueryDescription().WithAll&#x3C;Position, Velocity>();
         // Run query, can also run multiple queries inside the update method
         World.Query(in _desc, (ref Position pos, ref Velocity vel) => {
             pos.X += vel.X;
