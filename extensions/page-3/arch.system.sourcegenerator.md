@@ -67,6 +67,7 @@ Everything the generator understands fits on one page. What you can write on a `
 | Attribute                                                     | What it does                                                                                                      |
 |---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | `[Query]`                                                     | Generates a query from the method and its signature. Takes `Phase`, `Order`, `AutoRun` and `Parallel`, see below. |
+| `[StructuralChange]`                                          | On a query method: it may add, remove and destroy entities while it iterates, see [below](arch.system.sourcegenerator.md#structural-queries). |
 | `[Data]`                                                      | Marks a parameter that you pass in from outside, for example the time of a frame.                                 |
 | `[All<...>]`, `[Any<...>]`, `[None<...>]`, `[Exclusive<...>]` | Filter which entities are processed. Also available without generics, with types.                                 |
 
@@ -151,7 +152,65 @@ public void Kill(in Entity entity, in Health health, CommandBuffer buffer)
 
 The generated code gives every system one buffer (the `CommandBuffer` property) and plays it back after the query. In a [`ParallelGroup`](arch.system.parallel.md) the playback waits until [nothing else runs](arch.system.parallel.md#when-are-the-commands-applied), and applies the commands of the systems in the order they were added in. Static query methods, and methods of classes that are no `BaseSystem`, receive the buffer like any other data, you pass it to the generated method yourself.
 
-The generator also looks for **direct** structural calls in query methods and the methods they call in the same project ( `World.Destroy`, `entity.Add<T>()`, anything Arch marks with `[StructuralChange]` ). It warns with `ARCHSYS008` and makes the system run alone in a `ParallelGroup`. Calls through delegates, virtual methods and other assemblies are not found.
+If you would rather change the structure right inside the method, see [structural queries](arch.system.sourcegenerator.md#structural-queries).
+
+The generator also looks for **direct** structural calls in query methods and the methods they call in the same project ( `World.Destroy`, `entity.Add<T>()`, anything Arch marks with `[StructuralChange]` ). It warns with `ARCHSYS008` and makes the system run alone in a `ParallelGroup`. A method marked with `[StructuralChange]` itself does not warn. Calls through delegates, virtual methods and other assemblies are not found.
+
+## Structural queries
+
+Mark a query method with `[StructuralChange]` and it may create and destroy entities, and add and remove components, **right inside** the method. The generator then iterates with Arch's [structural pass](../../examples-and-guidelines/structural-changes.md#structural-changes-while-querying) instead of a normal query:
+
+```csharp
+[Query, StructuralChange]
+public void Kill(in Entity entity, ref Health health, ref Position position)
+{
+    if (health.Value > 0) return;
+
+    World.Add(entity, new Dead());       // the entity moves to another archetype
+    position.X = 0;                      // still reaches the entity, the value is carried over
+}
+```
+
+The query is called like any other, `KillQuery(world)`, and a generated system runs it automatically. Every entity is visited at most once, also if the method removes entities that were not visited yet.
+
+* **Only the components you write to are carried over.** Those are the `ref` parameters. `in` parameters and parameters by value are only read, so nothing has to be copied for them.
+* **No limit on components.** Up to 10 components that are written to are named as generic arguments, more are passed as types, which is a little slower when an entity actually moves.
+* **It does not warn** with `ARCHSYS008`, since you say that the method changes the structure. The system still runs alone in a [`ParallelGroup`](arch.system.parallel.md), like it did before.
+* **It is not parallel.** `[Query(Parallel = true), StructuralChange]` is an error ( `ARCHSYS009` ), a structural pass changes the world while it iterates and runs on one thread.
+* **`[Data]` parameters and a `CommandBuffer`** work as in other queries. The buffer is played back after the pass has ended.
+
+{% hint style="warning" %}
+While a structural query runs, normal queries and bulk operations over the **same archetypes** throw an `InvalidOperationException`. Do not call another query of an overlapping archetype from inside the method, and do not `Set` a component after moving the entity if the method also holds it by `ref`, the carried over value replaces it.
+{% endhint %}
+
+### What is generated
+
+The generated method begins the pass and hands every chunk to a method of its own, which walks the rows and calls your method. That split is on purpose, it is what keeps the loop fast: a structural query costs about 1.4 times a normal one for a tiny job, and much less for a real one.
+
+```csharp
+public void KillQuery(World world)
+{
+    using (var __pass = world.BeginStructuralPass(_Kill_Cache.Get(world, in Kill_QueryDescription)))
+    {
+        foreach (var __chunk in __pass.Chunks)
+            KillStructuralChunk(__chunk);                      // NoInlining
+    }
+}
+
+private void KillStructuralChunk(StructuralChunk __chunk)
+{
+    // first elements of the arrays, then
+    foreach (var __index in __chunk.Rows<Health, Position>()) // skips removed rows, carries Health and Position over
+    {
+        // components at __index
+        Kill(in entity, ref health, ref position);
+    }
+}
+```
+
+{% hint style="info" %}
+`[StructuralChange]` is the attribute Arch puts on the methods of the world that change the structure, from `Arch.Core`. The structural pass is part of Arch itself, a version of `Arch` that has it is needed.
+{% endhint %}
 
 ## Generating Queries in custom classes
 
@@ -210,7 +269,8 @@ The generator checks your queries while you type and tells you what is wrong, ri
 | ARCHSYS005 | Error    | Two query methods would generate the same method.                                              |
 | ARCHSYS006 | Warning  | A query is not run automatically, because its data does not match the system.                  |
 | ARCHSYS007 | Error    | A parameter is named `world`, which the generated method uses.                                 |
-| ARCHSYS008 | Warning  | A query changes the structure of the world while it iterates, use a `CommandBuffer` parameter. |
+| ARCHSYS008 | Warning  | A query changes the structure of the world while it iterates, use a `CommandBuffer` parameter or mark it `[StructuralChange]`. |
+| ARCHSYS009 | Error    | A query is marked `[StructuralChange]` and `Parallel = true`, a structural pass runs on one thread. |
 
 [^1]: Also static ones, without a `BaseSystem` inheritance.&#x20;
 
