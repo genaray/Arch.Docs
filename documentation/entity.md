@@ -12,6 +12,13 @@ An `Entity` is nothing more than a simple `readonly struct Entity{ int Id, int W
 Its components can be **anything**, **primitive data types**, **structs** and even **classes**! YOU determine which components and attributes an entity receives, there are **no restrictions** here!
 {% endhint %}
 
+Entity convenience methods such as `Get<T>()` and `Has<T>()` are extension methods. Import both namespaces to use the examples below:
+
+```csharp
+using Arch.Core;
+using Arch.Core.Extensions;
+```
+
 ## Lifecycle
 
 Creating entities is really simple!&#x20;
@@ -50,7 +57,7 @@ dwarf.Remove&#x3C;Pickaxe>();
 </code></pre>
 
 {% hint style="warning" %}
-The safety check using `.Has<T>()` is important. Arch does not do this itself because because our mantra is raw performance and we trust you as a developer to know when to check and when not to.
+Use `.Has<T>()` before adding or removing a component when its presence is uncertain. For reading or updating an optional component, use `TryGet` or `TryGetRef` as described below.
 {% endhint %}
 
 We have now added a component to the entity (the pickaxe) and removed it again immediately. Now let's see how we can do this for several components at the same time.
@@ -78,6 +85,41 @@ if(dwarf.Has<Bow, ElvishArmor, LongWhiteHair>()){
 Up to 25 generic overloads are available, order does not matter. This often saves code and is often faster, since the entity moves to its new archetype only once instead of once per component.
 {% endhint %}
 
+## Component access
+
+In **Arch 3.2.0**, generic `Get<T>` and `Set<T>` require the component to exist. A missing component throws an `IndexOutOfRangeException` in both Debug and Release builds. This also applies when accessing the component through `World`, `EntityData` or `Chunk`, and to generic calls that request several components.
+
+Choose the method that matches what you need:
+
+| Method | Result | If the component is missing |
+| --- | --- | --- |
+| `Get<T>()` | A reference to the existing component | Throws `IndexOutOfRangeException` |
+| `Set<T>(value)` | Replaces the existing component value | Throws `IndexOutOfRangeException` |
+| `TryGet<T>(out component)` | The value; struct components are copied | Returns `false` and sets `component` to `default` |
+| `TryGetRef<T>(out exists)` | A reference to the component | Sets `exists` to `false`; do not dereference the returned reference |
+| `AddOrGet<T>()` | A reference to the existing or newly added component | Adds the component |
+
+`TryGet` is useful for reading an optional component. Use `TryGetRef` to modify it in place:
+
+```csharp
+if (dwarf.TryGet<Pickaxe>(out var pickaxe))
+{
+    Console.WriteLine(pickaxe.Durability);
+}
+
+ref var pickaxeRef = ref dwarf.TryGetRef<Pickaxe>(out var hasPickaxe);
+if (hasPickaxe)
+{
+    pickaxeRef.Durability = 100f;
+}
+```
+
+{% hint style="warning" %}
+Component access assumes a live entity. When keeping an entity handle for later, check `IsAlive()` before accessing it. `TryGet` and `TryGetRef` check component presence; they do not validate the entity's lifetime.
+{% endhint %}
+
+The exception behavior above describes generic access. With the [non-generic API](utilities/non-generic-api.md), use `Has` or `TryGet` when a component may be missing; do not rely on a particular exception from `Get` or `Set`.
+
 ## Reference
 
 We can easily reference other entities using the `Entity` struct. Even if the entities recycle (and thus the Id of an entity can reappear), each `Entity` has an `Entity.Version` which functions as a timestamp.
@@ -95,7 +137,7 @@ Console.WriteLine(dwarf == recycledDwarf); // False, same Id but different versi
 We should always compare the `Entity`s directly, never just via the Id!
 {% endhint %}
 
-So you can simply save an `Entity` somewhere and use it as a direct reference to access it at any time.
+You can store an `Entity` as a reference to it. Check `IsAlive()` before using a stored handle, since the entity may have been destroyed.
 
 ## Inspect
 
@@ -113,10 +155,10 @@ The entity also has a debug view which reveals even more information.
 
 ## Pitfalls
 
-There are **no hidden costs** in Arch, [**everything** **happens directly**](concepts.md#archs-promise) without any black magic under the hood or hidden code slowing down your system. This means that everything is executed directly, without abstraction costs, the only disadvantage is that **you have to make sure** and **check** that your action makes sense at that point.
+Use a normal query to change component values. To create or destroy entities, or add or remove components during iteration, use a [structural query](../examples-and-guidelines/structural-changes.md#structural-changes-while-querying) or record the changes in a [CommandBuffer](utilities/commandbuffer.md) and play them back afterwards.
 
-Even if it is possible to create entities during a query, change its structure or destroy it, **we recommend** [**buffering**](utilities/commandbuffer.md) **these operations and performing them after the query**. Take a look at the [examples](../examples-and-guidelines/page-2.md)!
+Outside structural queries, do not keep component references across structural changes. An entity may move to another chunk or archetype; obtain its component references again after the change.
 
-[^1]: `TryGet` and `TryGetRef` also exist, in case you are not sure that the entity has the component.
+[^1]: Use `TryGet` or `TryGetRef` for optional components. See [Component access](entity.md#component-access) for their return values and missing-component behavior.
 
 [^2]: `AddOrGet` also exists. It only adds the component if the entity does not have it yet and returns a reference to it.

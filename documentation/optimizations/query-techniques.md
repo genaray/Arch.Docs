@@ -4,13 +4,18 @@ description: Query-Techniques, running queries more efficiently.
 
 # Query-Techniques
 
-Arch has a number of different ways to search and iterate over entities. There are currently exactly 5 ways to issue commands to your entities in queries.
+Arch provides several ways to iterate entities. Start with `Query` and choose another form when its behavior fits your task:
 
-While this may seem a bit complex at first, each of these ways has advantages and disadvantages and is perfect for specific situations. Let us start...
+| You need to... | Use |
+| --- | --- |
+| Process one entity at a time | `Query` with a delegate |
+| Reuse logic in a struct | `InlineQuery` |
+| Process whole component spans, for example with SIMD | A chunk delegate with `Query`, or `InlineChunkQuery` |
+| Control iteration directly | Custom enumeration |
+| Generate the iteration code from methods | `Arch.System.SourceGenerator` |
+| Create or destroy entities, or add or remove components while iterating | [Structural queries](../../examples-and-guidelines/structural-changes.md#structural-changes-while-querying), available since Arch 3.2.0 |
 
-{% hint style="info" %}
-All the queries listed below have been kept simple; each variant naturally also has the option of accessing the [`entity`](../entity.md) itself or other functionalities.
-{% endhint %}
+Entity-based query variants can also pass the `Entity` to your code. The span-based chunk variants receive only the component spans.
 
 ## Query
 
@@ -67,7 +72,21 @@ If you run the same query every frame, keep the `Query` that `world.Query(in des
 
 ## Chunk-Query
 
-Do you want to handle more than one entity at a time? Then the chunk query is for you. It is called once for each chunk and receives the components of **all** entities in this chunk as spans.
+A chunk query calls your code once per non-empty chunk and passes a span for each requested component. Every span contains only the chunk's existing entities and has the same length.
+
+In Arch 3.2.0, `Query` also accepts a chunk delegate:
+
+```csharp
+world.Query(in queryDescription, (Span<Position> positions, Span<Velocity> velocities) =>
+{
+    for (var index = 0; index < positions.Length; index++)
+    {
+        Move(ref positions[index], ref velocities[index]);
+    }
+});
+```
+
+For reusable struct logic, implement `IChunkForEach` and use `InlineChunkQuery`:
 
 ```csharp
 public struct VelocityUpdate : IChunkForEach<Position, Velocity> {
@@ -125,13 +144,18 @@ foreach(ref var chunk in query.GetChunkIterator())
 * Bad for prototypes or fast coding
 {% endhint %}
 
+{% hint style="info" %}
+Since Arch 3.2.0, `foreach (var index in chunk)` yields `nint`. Use it directly with `Unsafe.Add`, `chunk.Get<T>(index)` or `chunk.Entity(index)`. To index a `Span<T>`, cast the index to `int` or use an `int` loop over `GetUsedSpan<T>()`.
+{% endhint %}
+
 ## Source-Generation
 
 The last variant is the source-generated queries. These are provided by [Arch's rich ecosystem](https://github.com/genaray/Arch.Extended) and can be integrated separately. They generate the code for you as if you had written it manually. Fast, efficient and simple. What more could you want?
 
 <pre class="language-csharp"><code class="lang-csharp">[Query] 
 // [All&#x3C;...>, Any&#x3C;...>, None&#x3C;...>] to filter
-// [Parallel] for multithreading
+// Use [Query(Parallel = true)] on a static method for multithreading.
+// Parallel [Data] parameters must be passed by value.
 [MethodImpl(MethodImplOptions.AggressiveInlining)]
 public void MoveEntity(<a data-footnote-ref href="#user-content-fn-8">[Data] ref float time</a>, ref Position pos, <a data-footnote-ref href="#user-content-fn-9">ref</a> Velocity vel)  
 {
@@ -154,9 +178,9 @@ public void MoveEntity(<a data-footnote-ref href="#user-content-fn-8">[Data] ref
 
 [^1]: Or as an alternative with an entity that is passed through.
 
-[^2]: `IForEachEntity` if you wanna acess the [`Entity`](../entity.md) aswell.&#x20;
+[^2]: Implement `IForEachWithEntity<...>` to receive the [`Entity`](../entity.md) as well.
 
-[^3]: `InlineEntityQuery` if an `IForEachEntity` is used.
+[^3]: Use `InlineEntityQuery` with an `IForEachWithEntity<...>` implementation.
 
 [^4]: A struct instance can also be passed through if data is to be processed in the struct.
 

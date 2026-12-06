@@ -76,44 +76,40 @@ It's actively being worked on, maintained, and comes along several [Extensions](
 
 <summary>🚢 <em><strong>SUPPORT</strong></em> </summary>
 
-Supports .NetStandard 2.1, .Net Core 6 and 8, and therefore you may use it with Unity, Godot or any other C#-Project!
+Targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10, so you can use it with Unity, Godot or another compatible C# project.
 
 </details>
 
 ## Example <a href="#preparing-for-an-adventure" id="preparing-for-an-adventure"></a>
 
-Put on your boots and give it a try, it's easier than you thought...
+Install Arch 3.2.0 in a C# console project:
 
 ```sh
-dotnet add PROJECT package Arch --version 3.2.0
+dotnet add package Arch --version 3.2.0
 ```
 
-Then import Arch next, so that Arch and its methods are available to you...
+Replace `Program.cs` with this example. It creates an entity and updates its position:
 
 ```csharp
-using Arch;
-```
-
-And your journey can begin! Now let's take a quick look at a small example before you can dive in completely!
-
-```csharp
-using Arch;
-
-// Components
-public record struct Position(float X, float Y);
-public record struct Velocity(float Dx, float Dy);
+using System;
+using Arch.Core;
 
 // Create a world and an entity with position and velocity.
 using var world = World.Create();
-var player = world.Create(new Position(0,0), new Velocity(1,1));
+var player = world.Create(new Position(0, 0), new Velocity(1, 1));
 
-// Enumerate all entities with Position & Velocity to move them
-var query = new QueryDescription().WithAll<Position,Velocity>();
-world.Query(in query, (Entity entity, ref Position pos, ref Velocity vel) => {
+// Move all entities that have both components.
+var query = new QueryDescription().WithAll<Position, Velocity>();
+world.Query(in query, (Entity entity, ref Position pos, ref Velocity vel) =>
+{
     pos.X += vel.Dx;
     pos.Y += vel.Dy;
-    Console.WriteLine($"Moved player: {entity.Id}"); 
-}); 
+    Console.WriteLine($"Moved player: {entity.Id}");
+});
+
+// Component declarations follow the top-level statements.
+public record struct Position(float X, float Y);
+public record struct Velocity(float Dx, float Dy);
 ```
 
 {% hint style="info" %}
@@ -122,7 +118,10 @@ This example is just a foretaste, more syntax and API await you on your adventur
 
 ## Next steps <a href="#setting-off-on-an-odyssey" id="setting-off-on-an-odyssey"></a>
 
-Where to next? Arch is packed with features. Look at the[ documentation](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/documentation), play around with the [examples ](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/examples-and-guidelines)or make yourself familiar with the[ Extensions](https://app.gitbook.com/s/nfCcmufJeTbGUsEptLXf/extensions). It's hard for me to let you go, but I'm so excited to see where it will take you.
+* Learn how to [create entities and access components](documentation/entity.md).
+* [Filter and iterate entities](documentation/query.md).
+* Read the [rules for changes during queries](examples-and-guidelines/page-2.md).
+* Explore the optional [extensions](extensions/page-3/README.md).
 
 ## Socials
 
