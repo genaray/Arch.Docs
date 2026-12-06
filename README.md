@@ -85,7 +85,7 @@ Supports .NetStandard 2.1, .Net Core 6 and 8, and therefore you may use it with 
 Put on your boots and give it a try, it's easier than you thought...
 
 ```sh
-dotnet add PROJECT package Arch --version 3.0.0
+dotnet add PROJECT package Arch --version 3.2.0
 ```
 
 Then import Arch next, so that Arch and its methods are available to you...
