@@ -26,7 +26,7 @@ Best of all, you can create any number of worlds with almost infinite entities. 
 You can also customize the world a little to suit your needs, for example the initial capacity or how big the [`chunks`](archetypes-and-chunks.md) should be:
 
 <pre class="language-csharp"><code class="lang-csharp">var customizedWorld = World.Create(
-In Arch<strong>    chunkSizeInBytes: 16_384,              // The base size of each chunk
+<strong>    chunkSizeInBytes: 16_384,              // The base size of each chunk
 </strong><strong>    minimumAmountOfEntitiesPerChunk: 100,  // The base amount of entities per chunk
 </strong><strong>    archetypeCapacity: 8,                  // The initial size of the archetype array
 </strong><strong>    entityCapacity: 64                     // The initial amount of entities

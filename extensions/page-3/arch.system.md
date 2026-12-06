@@ -7,7 +7,7 @@ description: Arch.System, a basis for nesting logic in systems.
 &#x20;With `Arch.System` you can organize your queries in `Systems` and call and reuse them at will. Groups bring them in order, run them in a fixed time step, or even **in parallel**.&#x20;
 
 {% hint style="info" %}
-`Arch.System` 1.2.0 builds on Arch 3.0.0 and targets .NetStandard 2.1 and .Net 6, so you may use it with Unity or Godot too.
+`Arch.System` 3.0.0 builds on Arch 3.0.0 and targets .NET Standard 2.1, .NET 6 and .NET 7, so you can use it with compatible Unity or Godot projects too.
 {% endhint %}
 
 ## Example

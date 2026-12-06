@@ -31,7 +31,7 @@ So the world uses the `JobScheduler` and you don't need direct contact to it, bu
 Wonderful, now we have set up the `JobScheduler`, all we need to do is let it work to utilise the full capacity of our power!
 
 <pre class="language-csharp"><code class="lang-csharp">var queryDesc = new QueryDescription().WithAll&#x3C;Dwarf, Position, Velocity>();
-<a data-footnote-ref href="#user-content-fn-3">world.ParallelQuery</a>(in queryDesc, <a data-footnote-ref href="#user-content-fn-4">(ref Position pos, ref Velocity vel)</a>{
+<a data-footnote-ref href="#user-content-fn-3">world.ParallelQuery</a>(in queryDesc, <a data-footnote-ref href="#user-content-fn-4">(ref Position pos, ref Velocity vel)</a> => {
     Move(ref pos, ref vel);
 });
 </code></pre>
@@ -67,14 +67,11 @@ If this is all too high level for you, there is also the option of tackling the 
 
    public void Execute(ref Chunk chunk) {
       
-      var positions = chunk.GetSpan&#x3C;Position>();
-      var velocities = chunk.GetSpan&#x3C;Velocity>();
+      var positions = chunk.GetUsedSpan&#x3C;Position>();
+      var velocities = chunk.GetUsedSpan&#x3C;Velocity>();
 
-      foreach(var index in chunk){   // Enumerates the indices of the entities in the chunk
-
-         ref var position = ref positions[index];
-         ref var velocity = ref velocities[index];
-         Move(ref position, ref velocity);
+      for (var index = 0; index &#x3C; positions.Length; index++) {
+         Move(ref positions[index], ref velocities[index]);
       }
    }
 }
@@ -84,6 +81,10 @@ world.InlineParallelChunkQuery(in queryDesc, <a data-footnote-ref href="#user-co
 
 {% hint style="info" %}
 This is what it looks like under the bonnet. This is what happens when you call the other two queries, so you can take over the whole thing yourself and add your own logic! Every chunk is processed with its own copy of the job and the chunks are handed out to the threads while they work, so the load balances itself.
+{% endhint %}
+
+{% hint style="info" %}
+In Arch 3.2.0, `foreach (var index in chunk)` yields `nint` indices. They work directly with `chunk.Get<T>(index)`, `chunk.Entity(index)` and `Unsafe.Add`. A `Span<T>` needs an `int` index, so the example above uses a `for` loop over the used span.
 {% endhint %}
 
 ## Not waiting

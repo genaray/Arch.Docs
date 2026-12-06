@@ -80,6 +80,21 @@ if(!dwarf.Has(typeof(Pickaxe))) dwarf.Add((object)new Pickaxe());
 world.Remove(dwarf, typeof(Pickaxe));
 ```
 
-What more could you want? Now you can manage and command your entities generically and without a generic API, a bright future lies ahead of you!&#x20;
+## Optional components
+
+For a component selected at runtime, use `TryGet` when its presence is uncertain:
+
+```csharp
+if (dwarf.TryGet(typeof(Position), out var component))
+{
+    var position = (Position)component!;
+    position.X++;
+    dwarf.Set((object)position);
+}
+```
+
+The returned struct component is boxed: changing the unboxed value does not update the entity until you call `Set`. Check `Has(type)` before setting a component whose presence is uncertain.
+
+The generic `Get<T>` exception behavior in Arch 3.2.0 does not apply to every non-generic access path. Do not rely on `Get(type)` or `Set` throwing a particular exception for a missing component; use `Has` or `TryGet` instead.
 
 [^1]: It is also possible to obtain the `ComponentType`s of several `Types` at the same time, as a `Signature`: `Component<Dwarf, Pickaxe>.Signature;`

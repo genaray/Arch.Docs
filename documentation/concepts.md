@@ -66,7 +66,7 @@ Arch is small and simple. No unnecessary features, no mechanisms that run in the
 
 <summary>Performance, Performance, Performance...</summary>
 
-Arch is designed for maximum speed and efficiency. Each method is optimized to perform its task directly, without additional background checks or validation. This ensures impressive performance for demanding applications. Arch puts you in the driver's seat and trusts you as a developer to make the most of it! For the faint of heart, you can of course include the source code with debug flags.
+Arch is designed for direct, efficient data access. This does not mean every access is unchecked: in Arch 3.2.0, generic `Get<T>` and `Set<T>` throw an `IndexOutOfRangeException` when a component is missing. You still need to use live entities and follow the [rules for structural changes](../examples-and-guidelines/structural-changes.md). Use [`TryGet` or `TryGetRef`](entity.md#component-access) for optional components.
 
 </details>
 
