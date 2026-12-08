@@ -10,7 +10,7 @@ Games, simulations and data-oriented applications that process many objects with
 
 ## Is Arch the fastest C# ECS?
 
-**Arch is among the fastest C# ECS libraries for optimized queries in our [published comparison](comparison.md#query-performance)** and leads its entity-creation and bulk structural-change cases. In the 100,000-entity SIMD test, Arch measured 10.5 µs against Frent's 10.1 µs and Friflo's 11.2 µs.
+**Arch is among the fastest C# ECS libraries for optimized queries in our [C# ECS query comparison](comparison.md#query-performance)** and leads its entity-creation and bulk structural-change cases. In the 100,000-entity SIMD test, Arch measured 10.5 µs against Frent's 10.1 µs and Friflo's 11.2 µs.
 
 Performance depends on the operation, API and configuration. The comparison also shows where other libraries lead, including some per-entity operations. Read the [benchmark methodology and results](benchmarks.md) before applying a result to your workload.
 

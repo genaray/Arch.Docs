@@ -35,7 +35,7 @@ Arch is a high-performance **Entity Component System (ECS) for C#**. It combines
 ## Why choose Arch?
 
 * **Top-tier query performance.** Arch is among the fastest C# ECS libraries in the [optimized query comparison](misc/comparison.md#query-performance). Choose delegate, inline, chunk, SIMD or parallel queries to suit the workload.
-* **Leading structural performance.** Arch is the **fastest C# ECS for entity creation and bulk structural changes among the libraries in our [published comparison](misc/comparison.md)**, which includes Friflo, Frent, DefaultEcs and Svelto.ECS.
+* **Leading structural performance.** Arch is the **fastest C# ECS for entity creation and bulk structural changes among the libraries in our [C# ECS comparison](misc/comparison.md)**, which includes Friflo, Frent, DefaultEcs and Svelto.ECS.
 * **Worlds that grow and shrink.** [Archetypes and configurable chunks](documentation/archetypes-and-chunks.md) keep component data dense, grow component storage in steps and let you release unused chunks with `World.TrimExcess()`.
 * **Plain C# components.** Use structs or classes without implementing a component interface. Start with a delegate query; use inline queries, chunk loops or source generation when you need them.
 * **Parallel processing.** [Parallel queries](documentation/optimizations/multithreading.md) distribute chunks across workers using Arch's allocation-free job scheduler.
@@ -93,6 +93,10 @@ Arch targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. See [platforms and e
 | Create, destroy or change entities while iterating | [Changes during queries](examples-and-guidelines/page-2.md) |
 | Understand component checks and reference lifetimes | [Safety and component access](documentation/safety.md) |
 | Optimize a measured bottleneck | [Performance guide](documentation/optimizations/README.md) |
+
+## Projects using Arch
+
+Explore [games and tools built with Arch ECS](projects-using-arch/README.md), including [Orbital Parcel Recovery](projects-using-arch/orbital-parcel-recovery.md), [Cubetory](projects-using-arch/cubetory.md) and [Trailblazers](projects-using-arch/skylandkingdoms.md).
 
 ## Community and support
 

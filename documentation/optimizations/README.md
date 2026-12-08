@@ -6,7 +6,7 @@ description: Optimize Arch ECS queries, bulk operations, parallel work and compo
 
 Arch provides several ways to process the same data. Start with the normal query API, profile your application, then choose the technique that addresses the bottleneck.
 
-Arch combines **top-tier query performance with a bare-minimum core**. Its [optimized query results](../../misc/comparison.md#query-performance) sit alongside Frent and Friflo, while it leads entity creation and bulk structural changes among the libraries in the [published comparison](../../misc/comparison.md). The [benchmark page](../../misc/benchmarks.md) records the configurations, iteration results and trade-offs.
+Arch combines **top-tier query performance with a bare-minimum core**. Its [optimized query results](../../misc/comparison.md#query-performance) sit alongside Frent and Friflo, while it leads entity creation and bulk structural changes among the libraries in the [C# ECS comparison](../../misc/comparison.md). The [benchmark page](../../misc/benchmarks.md) records the configurations, iteration results and trade-offs.
 
 ## Choose an optimization
 
@@ -29,4 +29,4 @@ Arch combines **top-tier query performance with a bare-minimum core**. Its [opti
 * Account for worker scheduling, synchronization and memory use.
 * Recheck component-reference lifetimes after structural changes.
 
-SIMD examples and parallel queries have different costs and requirements. A short query may run faster on one thread. Use the [comparison](../../misc/comparison.md) to choose what to measure, then benchmark your application's workload.
+SIMD examples and parallel queries have different costs and requirements. A short query may run faster on one thread. Use the [C# ECS comparison](../../misc/comparison.md) to choose what to measure, then benchmark your application's workload.
