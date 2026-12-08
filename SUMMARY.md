@@ -1,13 +1,13 @@
 # Table of contents
 
-* [Why Arch?](README.md)
+* [Arch: a high-performance C# ECS](README.md "Why Arch?")
 
 ## Getting started
 
-* [Quickstart](getting-started.md)
+* [Quickstart: Arch ECS in C#](getting-started.md "Quickstart")
 * [ECS concepts](documentation/concepts.md)
-* [C# ECS comparison](misc/comparison.md)
-* [Benchmarks](misc/benchmarks.md)
+* [C# ECS comparison: Arch, Friflo, Frent and more](misc/comparison.md "C# ECS comparison")
+* [Arch ECS benchmarks](misc/benchmarks.md "Benchmarks")
 * [FAQ](misc/faq.md)
 
 ## Core API
@@ -58,7 +58,7 @@
 ## Examples and engine integration
 
 * [Platforms and compatibility](platforms.md)
-* [Unity](unity.md)
+* [Using Arch ECS with Unity](unity.md "Unity")
 * [Example projects](examples-and-guidelines/arch.samples.md)
 
 ## Projects using Arch

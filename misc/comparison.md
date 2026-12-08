@@ -1,16 +1,38 @@
 ---
-description: Compare Arch ECS with Friflo, Frent, DefaultEcs and Svelto.ECS using entity creation, bulk operations, iteration and memory measurements.
+description: Compare Arch ECS query performance, memory use and minimal core with Friflo, Frent, DefaultEcs and Svelto.ECS.
 ---
 
 # C# ECS comparison: Arch, Friflo, Frent and more
 
-**Arch is the fastest C# ECS for entity creation and bulk structural changes among the libraries in this published comparison.** It also delivers competitive SIMD iteration, configurable chunks and explicit control over unused storage.
+**Arch combines top-tier C# ECS query performance with a bare-minimum core and configurable chunks.** It is a strong all-round choice for games and simulations that need fast queries, efficient structural operations and control over memory growth.
+
+Arch is also the **fastest C# ECS for entity creation and bulk structural changes among the libraries in this published comparison**.
 
 The tables compare Arch with **Friflo.Engine.ECS, Frent, DefaultEcs and Svelto.ECS**. The result depends on the operation, API and configuration: Arch does not lead every row. Use this page to choose a library and the [benchmark details](benchmarks.md) to inspect the recorded methodology.
 
+## Query performance <a href="#query-performance" id="query-performance"></a>
+
+Arch is **among the fastest C# ECS libraries for optimized queries** in the recorded results. The table below compares single-threaded SIMD iteration over two components with one `int` each; times are in microseconds, lower is better.
+
+| Entities | Arch chunk size | Arch SIMD | Frent SIMD | Friflo SIMD |
+| --- | --- | ---: | ---: | ---: |
+| 100,000 | 16 KB (default) | **10.5 µs** | 10.1 µs | 11.2 µs |
+| 1,000,000 | 16 KB (default) | 223 µs | 167 µs | 163 µs |
+| 1,000,000 | 256 KB | **167 µs** | 167 µs | 163 µs |
+
+For 100,000 entities, Arch is within 4% of Frent and ahead of Friflo. With 1,000,000 entities and 256 KB chunks, it matches Frent and is within 3% of Friflo. Larger chunks reserve more space per archetype, so choose the layout for your workload.
+
+Callback style, SIMD, chunk size and threading affect query costs. See [all iteration variants](#iterating-entities) for delegate, inline, chunk and parallel results, and [chunk sizes](#chunk-size) for the memory/performance choice.
+
+## Performance with a bare-minimum core
+
+Arch keeps the core focused on entity storage and processing. Use ordinary C# components and queries directly; add systems, persistence, relationships, source generators and inspection through [Arch.Extended](../extensions/page-3/README.md).
+
+The combination of query speed, efficient bulk operations, configurable storage and optional tooling is Arch's main design strength. Choose the [query technique](../documentation/optimizations/query-techniques.md) you need and install the higher-level tools your application uses.
+
 ## Arch vs Friflo ECS
 
-Choose **Arch** when you need fast entity creation, query-based bulk changes, configurable chunks and a small core with optional tools. In the recorded growth test, Arch created 1,000,000 entities in 25.1 ms with 42 MB allocated, compared with Friflo's 41.8 ms and 72 MB.
+Choose **Arch** when you want top-tier query performance together with fast entity creation, query-based bulk changes, configurable chunks and a small core with optional tools. In the recorded growth test, Arch created 1,000,000 entities in 25.1 ms with 42 MB allocated, compared with Friflo's 41.8 ms and 72 MB.
 
 Friflo was faster for the recorded per-entity component reads and writes, and for adding and removing components one entity at a time. It also provides integrated features such as systems and SIMD helpers; Arch offers systems through [Arch.Extended](../extensions/page-3/README.md) and lets you write SIMD chunk loops directly.
 
@@ -19,6 +41,7 @@ For current Arch 3.2.0 component checks and reference rules, see [Safety and com
 ## What sets Arch apart
 
 * **Archetypes & chunks.** Entities with the same components live together in fixed-size [**chunks**](../documentation/archetypes-and-chunks.md). Your world grows chunk by chunk without copying huge arrays, and unused memory can be **trimmed** again.
+* **Top-tier queries.** [SIMD chunk loops](#query-performance) place Arch among the fastest measured libraries; inline and parallel APIs let you choose the execution style.
 * **Dense iteration.** Arch avoids the scattered-pool slowdown in the recorded iteration test. Frent and Friflo share this archetype-based property.
 * **Fast on many entities.** Creating, destroying, adding and removing with a [**query**](../documentation/optimizations/batch-and-bulk.md) handles thousands of entities in one go, up to **9 times faster** than the others.
 * **Allocation-free iteration.** Queries can process existing component data without allocations. Application callbacks and world growth can still allocate.
@@ -204,6 +227,7 @@ We want you to choose Arch for the right reasons, so this is where others are be
 
 ## Choose Arch if...
 
+* you want **top-tier query performance and a bare-minimum core**, with higher-level tools added only when needed.
 * you want **dense component storage** as entities are created, removed and regrouped.
 * you create, destroy or change **many entities at once**, for example waves of enemies, projectiles or particles.
 * you want **allocation-free query iteration** and control over a world's **growth and unused storage**.

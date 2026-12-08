@@ -26,7 +26,7 @@ Chunks let component storage grow in steps instead of resizing one large compone
 
 ## Arch's promise
 
-* **Performance:** fast iteration, entity creation and bulk operations. See the [comparison](../misc/comparison.md) for measured results.
+* **Performance:** top-tier queries, fast entity creation and bulk operations. See the [comparison](../misc/comparison.md) for measured results.
 * **A small core:** use worlds, entities and queries directly. Add higher-level tools when your application needs them.
 * **Explicit behavior:** control when queries run, structural changes happen and unused chunks are released.
 * **Extensibility:** [Arch.Extended](../extensions/page-3/README.md) adds systems, persistence, relationships, source generators and an inspector.

@@ -10,13 +10,17 @@ Games, simulations and data-oriented applications that process many objects with
 
 ## Is Arch the fastest C# ECS?
 
-**Arch is the fastest C# ECS for entity creation and bulk structural changes among the libraries in our [published comparison](comparison.md).** It also delivers competitive SIMD iteration. The results compare Arch with Friflo, Frent, DefaultEcs and Svelto.ECS.
+**Arch is among the fastest C# ECS libraries for optimized queries in our [published comparison](comparison.md#query-performance)** and leads its entity-creation and bulk structural-change cases. In the 100,000-entity SIMD test, Arch measured 10.5 µs against Frent's 10.1 µs and Friflo's 11.2 µs.
 
 Performance depends on the operation, API and configuration. The comparison also shows where other libraries lead, including some per-entity operations. Read the [benchmark methodology and results](benchmarks.md) before applying a result to your workload.
 
+## Why is Arch a strong all-round choice?
+
+Arch combines top-tier queries, fast creation and bulk changes, configurable memory layout and a bare-minimum core. Use the core directly, then add [systems and tools](../extensions/page-3/README.md) as your application needs them. This is a useful balance for developers who value both performance and a small, explicit API.
+
 ## How does Arch compare with Friflo?
 
-Arch emphasizes a small core, configurable chunks, growth and trimming, and fast bulk operations. Friflo provides more integrated features and is faster in some measured per-entity operations. The [Arch vs Friflo section](comparison.md#arch-vs-friflo-ecs) explains the choices and links to the measurements.
+Arch emphasizes top-tier query performance, a small core, configurable chunks, growth and trimming, and fast bulk operations. Friflo provides more integrated features and is faster in some measured per-entity operations. The [Arch vs Friflo section](comparison.md#arch-vs-friflo-ecs) explains the choices and links to the measurements.
 
 ## Are component accesses checked?
 

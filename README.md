@@ -1,5 +1,5 @@
 ---
-description: A fast, lightweight C# Entity Component System for games and simulations, with archetypes, configurable chunks and parallel queries.
+description: A high-performance C# ECS with top-tier queries, configurable chunks and a bare-minimum core for games and simulations.
 cover: .gitbook/assets/arch-banner-2.png
 coverY: 547.5749999999999
 layout:
@@ -30,17 +30,18 @@ layout:
 
 # Arch: a high-performance C# ECS
 
-Arch is a lightweight **Entity Component System (ECS) for C#**. Build games, simulations and data-oriented applications with ordinary C# components, fast queries and a small core that works independently of your game engine.
+Arch is a high-performance **Entity Component System (ECS) for C#**. It combines **top-tier query performance, efficient memory growth and a bare-minimum core** for games, simulations and data-oriented applications. Use ordinary C# components and add higher-level tools when you need them.
 
 ## Why choose Arch?
 
-* **Leading performance.** Arch is the **fastest C# ECS for entity creation and bulk structural changes among the libraries in our [published comparison](misc/comparison.md)**, with competitive SIMD iteration. The comparison includes Friflo, Frent, DefaultEcs and Svelto.ECS.
+* **Top-tier query performance.** Arch is among the fastest C# ECS libraries in the [optimized query comparison](misc/comparison.md#query-performance). Choose delegate, inline, chunk, SIMD or parallel queries to suit the workload.
+* **Leading structural performance.** Arch is the **fastest C# ECS for entity creation and bulk structural changes among the libraries in our [published comparison](misc/comparison.md)**, which includes Friflo, Frent, DefaultEcs and Svelto.ECS.
 * **Worlds that grow and shrink.** [Archetypes and configurable chunks](documentation/archetypes-and-chunks.md) keep component data dense, grow component storage in steps and let you release unused chunks with `World.TrimExcess()`.
 * **Plain C# components.** Use structs or classes without implementing a component interface. Start with a delegate query; use inline queries, chunk loops or source generation when you need them.
 * **Parallel processing.** [Parallel queries](documentation/optimizations/multithreading.md) distribute chunks across workers using Arch's allocation-free job scheduler.
 * **A small, extensible core.** Add systems, persistence, relationships, source generators and an inspector through [Arch.Extended](extensions/page-3/README.md).
 
-Read [Arch compared with other C# ECS libraries](misc/comparison.md) for results, configuration and trade-offs, or go straight to the [benchmark details](misc/benchmarks.md).
+Together, these features make Arch a strong all-round choice when you want leading ECS performance, control over memory and a small, extensible framework. Read the [C# ECS comparison](misc/comparison.md) for results, configuration and trade-offs, or go straight to the [benchmark details](misc/benchmarks.md).
 
 ## Get started
 
