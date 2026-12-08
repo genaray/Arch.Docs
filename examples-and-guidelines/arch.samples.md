@@ -1,15 +1,20 @@
 ---
-description: Arch.Samples, a small monogame project showcasing how arch works.
+description: Explore Arch ECS sample projects, including a MonoGame particle simulation and examples of optional Arch.Extended features.
 ---
 
-# Arch.Samples
+# Example projects
 
-Sometimes a simple example can be more effective than a whole documentary. 
-That's why [Arch.Samples](https://github.com/genaray/Arch/tree/master/src/Arch.Samples) and [Arch.Extended.Samples](https://github.com/genaray/Arch.Extended/tree/master/src/Arch.Extended.Samples) exists, a small monogame project that shows how Arch and Arch.Extended can work.
-It is a particle simulation that shows the might of this framework, and how it can be used to create a simple game.
+Start with the [Quickstart](../getting-started.md) for a complete console example. For a larger application, explore [Arch.Samples](https://github.com/genaray/Arch/tree/master/src/Arch.Samples), a MonoGame sample demonstrating entity and component processing.
 
-<figure><img src="../.gitbook/assets/sample-overview.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/sample-overview.png" alt="Arch sample application showing a particle simulation"><figcaption>A sample application built with Arch.</figcaption></figure>
 
-{% hint style="info" %}
-The whole code is available on [git](https://github.com/genaray/Arch/tree/master/src/Arch.Samples), check it out!
-{% endhint %}
+The [Arch.Extended repository](https://github.com/genaray/Arch.Extended) contains examples of its optional systems and tools. Check each sample's project configuration and dependencies before running it.
+
+## What to explore
+
+* How the application owns and updates its world.
+* How queries select components and update their values.
+* How update logic is separated into systems when the application uses Arch.Extended.
+* How rendering reads the simulation state.
+
+For engine-specific setup, see [Platforms and compatibility](../platforms.md) and [Unity](../unity.md).

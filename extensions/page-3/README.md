@@ -1,9 +1,22 @@
 ---
-description: Arch.Extended, many useful extensions that take even more work off your hands.
+description: Optional Arch ECS packages for systems, source generation, events, persistence, relationships, low-level utilities and inspection.
 ---
 
 # Arch.Extended
 
-Arch itself remains **bare minimum**, but that does not mean that it is not expandable. [`Arch.Extended`](https://github.com/genaray/Arch.Extended) has many useful **utilities** and **additional frameworks** **to** **complement** Arch and make it what you've always wanted it to be!
+[Arch.Extended](https://github.com/genaray/Arch.Extended) adds tools around Arch's core storage and query API. Choose the packages your application needs; basic entity creation and queries work without them.
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Arch.Systems</strong></td><td>Framework to easy organize, reuse and arrange queries. Runs them in order, in fixed steps or in parallel.</td><td><a href="arch.system.md">arch.system.md</a></td></tr><tr><td><strong>Arch.System.SourceGenerator</strong></td><td>Declarative syntax using attributes and source generator, let your queries write themselves!</td><td><a href="arch.system.sourcegenerator.md">arch.system.sourcegenerator.md</a></td></tr><tr><td><strong>Arch.EventBus</strong></td><td>A source generated EventBus, send Events with high-performance!</td><td><a href="arch.eventbus.md">arch.eventbus.md</a></td></tr><tr><td><strong>Arch.LowLevel</strong></td><td>Low-level utils and data structures to get rid of GC pressure!</td><td><a href="arch.lowlevel.md">arch.lowlevel.md</a></td></tr><tr><td><strong>Arch.Relationships</strong></td><td>Adds simple relationships between entities to arch!</td><td><a href="arch.relationships.md">arch.relationships.md</a></td></tr><tr><td><strong>Arch.Persistence</strong></td><td>Fast JSON and Binary (de)serialization to persist your Worlds!</td><td><a href="arch.persistence.md">arch.persistence.md</a></td></tr><tr><td><strong>Arch.AOT.SourceGenerator</strong></td><td>Helps with AOT compatibility and reduces boilerplate code!</td><td><a href="arch.aot.sourcegenerator.md">arch.aot.sourcegenerator.md</a></td></tr><tr><td><strong>Arch.Extended.Inspector</strong></td><td>A dashboard inside your game that shows memory, systems, timings and entities!</td><td><a href="arch.extended.inspector.md">arch.extended.inspector.md</a></td></tr></tbody></table>
+| Package | Use it to… |
+| --- | --- |
+| [Arch.System](arch.system.md) | Organize queries into systems, order updates and run fixed or parallel groups |
+| [Arch.System.SourceGenerator](arch.system.sourcegenerator.md) | Generate query code from annotated methods |
+| [Arch.EventBus](arch.eventbus.md) | Publish and handle application events |
+| [Arch.AOT.SourceGenerator](arch.aot.sourcegenerator.md) | Generate component registration for AOT builds |
+| [Arch.LowLevel](arch.lowlevel.md) | Use low-level collections and utilities |
+| [Arch.Persistence](arch.persistence.md) | Serialize and restore world data |
+| [Arch.Relationships](arch.relationships.md) | Represent relationships between entities |
+| [Arch.Extended.Inspector](arch.extended.inspector.md) | Inspect entities, memory, systems and timings |
+
+Start with [Arch.System](arch.system.md) if you want to structure the update logic from the [Quickstart](../../getting-started.md). Check each package's compatibility and setup before adding it.
+
+Built-in entity and component events are a separate core build option; see [Events](../../documentation/utilities/events.md). They are distinct from Arch.EventBus.

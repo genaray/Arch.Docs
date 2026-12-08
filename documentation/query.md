@@ -1,124 +1,106 @@
 ---
-description: The Query, a way to select and iterate entities
+description: Filter Arch ECS entities with All, None, Any and Exclusive, update components, and count or reuse query results.
 ---
 
-# Query
+# Queries
 
-A `Query` is a view of the [World](world.md) and **targets a specific set of** [**entities**](entity.md). It only consists of a `QueryDescription`, which specifies which entities with **which structure are being searched for**. You can specify which components an entity should definitely have, which it should perhaps have and which it should not have at all. It is also possible to search only for the exclusive structure of an entity. Let's take a look at this!
+A query selects entities by their component types. Define the filter with a `QueryDescription`, then let the world process the matching entities.
+
+The snippets assume a live `world` and application-defined component types. Import `Arch.Core`; entity convenience methods also need `Arch.Core.Extensions`. Start with the [Quickstart](../getting-started.md) for a complete example.
+
+| Filter | Matches entities that… |
+| --- | --- |
+| `WithAll<A, B>()` | Have both `A` and `B`, with any additional components |
+| `WithNone<A, B>()` | Have neither `A` nor `B` |
+| `WithAny<A, B>()` | Have at least one of `A` or `B` |
+| `WithExclusive<A, B>()` | Have exactly `A` and `B`, with no additional component types |
 
 ## All
 
-A normal iteration targets entities **WITH** specific components. In this example, we want to iterate over all entities that have `Position` and `Velocity` to move them.
+Move every entity with both a position and a velocity:
 
-<pre class="language-csharp"><code class="lang-csharp">// Creating many different entities
-for(var index = 0; index &#x3C; 1_000; index++){
-    world.Create(new Dwarf(), new Position(0,0), new Velocity(1,1), new Pickaxe());
-    world.Create(new Elf(), new Position(0,0), new Velocity(1,1), new Bow());
-    world.Create(new Human(), new Position(0,0), new Velocity(1,1), new Pickaxe(), new Sword());
-}
+```csharp
+var movementQuery = new QueryDescription().WithAll<Position, Velocity>();
 
-// Iterating over all entities that have Position &#x26; Velocity to make them move. 
-<a data-footnote-ref href="#user-content-fn-1">var movementQuery = new QueryDescription().WithAll&#x3C;Position, Velocity>();</a>
-world.Query(in movementQuery, (Entity entity, ref Position pos, ref Velocity vel) => {
-    pos += vel;
-    Console.WriteLine($"Moved: {entity}");
+world.Query(in movementQuery, (Entity entity, ref Position pos, ref Velocity vel) =>
+{
+    pos.X += vel.Dx;
+    pos.Y += vel.Dy;
 });
-</code></pre>
+```
 
-{% hint style="info" %}
-The methods of the `QueryDescription` can accept up to 25 generic parameters and can be chained together.  Can also be created without generics by passing [`Signature`](utilities/non-generic-api.md). There multiple different [`Query-Variants`](optimizations/query-techniques.md). More on this later.
-{% endhint %}
+The `ref` parameters access stored components directly. You can omit the `Entity` parameter when only the component data is needed.
 
-It doesn't matter whether they are dwarves, elves or humans. As long as they have the **Position & Velocity** components, they move!
+Keep and reuse the description instead of constructing it every update. Its filter methods can be chained and accept multiple component types.
 
 ## None
 
-But what if we need more filters to have all entities except some specific ones? For example, everyone with a `Pickaxe` **EXCEPT** `Elves`to mine ores. It's time to make the queries a little more complex.
+Combine required and excluded components. This query moves entities unless they have a `Frozen` component:
 
 ```csharp
-// Targets entities with a pickaxe that are not Elven. So humans and dwarves.
-var letDwarfsAndHumansMine = new QueryDescription().WithAll<Pickaxe>().WithNone<Elf>();
-world.Query(in letDwarfsAndHumansMine, (ref Pickaxe pickaxe) => {
-    var rock = FindNextRock();
-    MineSomeOres(pickaxe, rock);
-});
+var activeMovement = new QueryDescription()
+    .WithAll<Position, Velocity>()
+    .WithNone<Frozen>();
 ```
 
-{% hint style="info" %}
-You do not necessarily have to pass the [entity](entity.md) in a `Query`.
-{% endhint %}
+The callback can still request `Position` and `Velocity` because every matching entity has both.
 
 ## Any
 
-But there is another important filter. Imagine we are attacked and we now want to call all entities with a weapon to the defense. So we need everyone who has **ANY** weapon.
+Match at least one of several component types. This query reduces health for entities that are poisoned, burning, or both:
 
 ```csharp
-// Targets entities with either a bow or sword. So elves and humans. 
-var letElvesAndHumansPatrol = new QueryDescription().WithAny<Bow, Sword>();
-world.Query(in letElvesAndHumansPatrol, (Entity entity) => {
-    
-    ref var bow = ref entity.TryGetRef<Bow>(out var hasBow);
-    ref var sword = ref entity.TryGetRef<Sword>(out var hasSword);
+var damageQuery = new QueryDescription()
+    .WithAll<Health>()
+    .WithAny<Poisoned, Burning>();
 
-    if(EnemyNearby()){
-        if(hasBow) bow.Attack();
-        if(hasSword) sword.Attack();
-    }
+world.Query(in damageQuery, (ref Health health) =>
+{
+    health.Value -= 1;
 });
 ```
+
+`WithAny` does not guarantee that each of its component types exists. If you need one of those optional components, use `TryGet` or `TryGetRef` on the entity. Only request required components as callback parameters.
 
 ## Exclusive
 
-There is another case of filters. Sometimes we want to search for entities that have an exclusive set of components. No more and no less than that. In our example, a new type of dwarf that no longer wears pickaxes.
+Match exactly one component structure:
 
 ```csharp
-// New breed of dwarfs, too weak to wear pickaxes
-for(var index = 0; index < 1_000; index++){
-    world.Create(new Dwarf(), new Position(0,0), new Velocity(1,1));
-}
+var exactMovement = new QueryDescription().WithExclusive<Position, Velocity>();
 ```
 
-You want to give them an exclusive task. But how do we tell them apart from the rest? With one of those?
-
-```csharp
-var firstQueryDesc = new QueryDescription().WithAll<Dwarf, Position, Velocity>();
-var secondQueryDesc = new QueryDescription().WithAll<Dwarf, Position, Velocity>().WithNone<Pickaxe>();
-```
-
-{% hint style="danger" %}
-No. Both `QueryDescriptions` would also target dwarfs that have additional components (e.g. \[`Dwarf, Position, Velocity, Bow`]). We do not want that.
-{% endhint %}
-
-Instead, we only want to target this one type of dwarf. No more or less components on them.
-
-```csharp
-// Only targeting entities with exact those components, no more or less.
-var makeWeakDwarfsExile = new QueryDescription().WithExclusive<Dwarf, Position, Velocity>();
-world.Query(in makeWeakDwarfsExile, (Entity entity) => {
-    Exile(entity);
-});
-```
+An entity with `Position`, `Velocity` and `Health` matches `WithAll<Position, Velocity>()`, but not this exclusive filter.
 
 ## Count and reuse
 
-Sometimes you do not want to iterate at all, you only want to know how many entities match, or you want to collect them. And if you run the same query over and over, you can keep the `Query` that the world gives you instead of passing the `QueryDescription` each time.
+Count matches or collect entity handles without writing a callback:
 
 ```csharp
-var weakDwarfs = world.CountEntities(in makeWeakDwarfsExile);   // How many are there?
-
-var exiles = new Entity[weakDwarfs];
-world.GetEntities(in makeWeakDwarfsExile, exiles);              // Collect them
-
-// Keep the query and reuse it, Arch does not need to look it up again
-var movement = world.Query(in movementQuery);
-var movingEntities = movement.CountEntities();
-world.Query(movement, (ref Position pos, ref Velocity vel) => pos += vel);
+var count = world.CountEntities(in movementQuery);
+var entities = new Entity[count];
+world.GetEntities(in movementQuery, entities);
 ```
 
-{% hint style="info" %}
-The `Query` can be passed to the other [`Query-Variants`](optimizations/query-techniques.md) as well, for example to `InlineQuery` and `InlineChunkQuery`.
-{% endhint %}
+The array allocation belongs to your application. Reuse an appropriately sized buffer when collecting entities frequently.
 
-Next, perhaps we should take a look at what's under the hood of Arch.
+You can also keep the world's cached `Query` and pass it directly to subsequent operations:
 
-[^1]: This is also possible, but it would be better if the `QueryDescription` was not created before each query, but only once.
+```csharp
+var movement = world.Query(in movementQuery);
+var movingEntities = movement.CountEntities();
+
+world.Query(movement, (ref Position pos, ref Velocity vel) =>
+{
+    pos.X += vel.Dx;
+    pos.Y += vel.Dy;
+});
+```
+
+The query can be reused with other [query techniques](optimizations/query-techniques.md), including inline and chunk queries. Reuse it only with its owning world.
+
+## Changes during iteration
+
+Ordinary queries can read and modify existing component values. Creating or destroying entities, or adding or removing components, requires a [structural query or command buffer](../examples-and-guidelines/page-2.md).
+
+For parallel execution, read [Multithreading](optimizations/multithreading.md). For component presence and reference validity, read [Safety and component access](safety.md).

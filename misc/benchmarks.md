@@ -1,17 +1,17 @@
 ---
-description: All benchmark results of Arch in one place, next to other ECS and compared to Arch 3.0.0.
+description: Recorded Arch ECS benchmarks against Friflo, Frent, DefaultEcs and Svelto.ECS, with methodology, API variants and reproduction commands.
 ---
 
-# Benchmarks
+# Arch ECS benchmarks
 
-Here are **all important benchmark results** in one place: Arch next to other ECS frameworks, Arch compared to its last release, and what single changes brought. For the short story and the reasons why you might choose Arch, read the [**comparison**](comparison.md).
+This page records Arch's performance against other C# ECS libraries and an Arch 3.0.0 baseline. Start with the [**C# ECS comparison**](comparison.md) for the main results and selection criteria.
 
 {% hint style="info" %}
-Every benchmark is made differently and none is the same as your game. Use these numbers to get a feeling and measure with your own data if it matters. They were measured on **one** machine (WSL, 22 cores), most of them in **one** run.
+These are archived measurements of a **development build after Arch 3.0.0**, not a fresh run of the 3.2.0 package used in the Quickstart. They were measured on **one machine** (WSL, 22 cores), mostly in **one run**. The original record does not identify an exact commit, CPU model or run date. Preserve that scope when citing the results; new runs should record all three.
 {% endhint %}
 
 * [**Arch next to other ECS**](benchmarks.md#arch-next-to-other-ecs): iterating, creating, destroying, adding and removing, reading and writing, chunk sizes, growing, memory and latency.
-* [**Arch next to its last release**](benchmarks.md#arch-next-to-its-last-release): what got faster since the last release, including adding and removing.
+* [**Compared with Arch 3.0.0**](benchmarks.md#arch-next-to-its-last-release): the recorded development changes, including adding and removing.
 * [**Run them yourself**](benchmarks.md#run-them-yourself)
 
 ## Arch next to other ECS
@@ -168,9 +168,9 @@ The same iteration when the entities were created, destroyed and changed over ti
 
 Frent and Friflo are archetype based as well and are not affected either.
 
-## Arch next to its last release
+## Compared with Arch 3.0.0 <a href="#arch-next-to-its-last-release" id="arch-next-to-its-last-release"></a>
 
-The current version against the released package `Arch 3.0.0` with the same dependencies, 174 benchmarks of `Arch.Benchmarks` on both sides, in-process, `--job short --iterationCount 10 --warmupCount 4`, one pass per variant. A difference counts as real if it is larger than the sum of both error margins (`~` marks the ones that are not). The change is the geometric mean over all rows of a benchmark, negative is faster.
+The recorded development build against the package `Arch 3.0.0` with the same dependencies, 174 benchmarks of `Arch.Benchmarks` on both sides, in-process, `--job short --iterationCount 10 --warmupCount 4`, one pass per variant. A difference counts as real if it is larger than the sum of both error margins (`~` marks the ones that are not). The change is the geometric mean over all rows of a benchmark, negative is faster.
 
 | Area | Benchmark | Change | Real differences |
 | --- | --- | ---: | --- |
@@ -187,7 +187,7 @@ Nothing got slower overall. The only real regressions are two cache-hot cases of
 
 ### Adding and removing
 
-| Benchmark | 3.0.0 | Current | Change |
+| Benchmark | 3.0.0 | Measured development build | Change |
 | --- | ---: | ---: | ---: |
 | `AddAndRemove`, add and remove one component (10,000) | 901 µs | 804 µs | 🟢 -11% |
 | `AddAndRemove` (100,000) | 9.33 ms | 8.33 ms | 🟢 -11% |
@@ -204,7 +204,7 @@ Adding and removing **one** component is about 10% faster, adding or removing on
 
 ### Iterating queries
 
-| Benchmark (1,000,000 entities) | 3.0.0 | Current | Change |
+| Benchmark (1,000,000 entities) | 3.0.0 | Measured development build | Change |
 | --- | ---: | ---: | ---: |
 | `Query` | 2.05 ms | 1.37 ms | 🟢 -33% |
 | `EntityQuery` | 2.57 ms | 1.89 ms | 🟢 -26% |
@@ -217,7 +217,7 @@ With 100,000 entities the queries are mostly 12 to 14% faster.
 
 ### Creating, destroying and accessing
 
-| Benchmark | 3.0.0 | Current | Change |
+| Benchmark | 3.0.0 | Measured development build | Change |
 | --- | ---: | ---: | ---: |
 | `BulkCreate`, by components (100,000) | 1.87 ms | 1.54 ms | 🟢 -18% |
 | `BulkCreate`, by signature (100,000) | 1.84 ms | 1.47 ms | 🟢 -20% |
@@ -230,7 +230,7 @@ With 100,000 entities the queries are mostly 12 to 14% faster.
 
 Single entity access with 1,000,000 entities in random order and 32 archetypes:
 
-| Benchmark | 3.0.0 | Current | Change |
+| Benchmark | 3.0.0 | Measured development build | Change |
 | --- | ---: | ---: | ---: |
 | `World.Get` | 97.9 ms | 93.6 ms | -4% |
 | `entity.Get` | 115.4 ms | 98.4 ms | 🟢 -15% |
@@ -246,7 +246,7 @@ With 10,000 entities everything fits into the cache and the additional lookup of
 
 ## Run them yourself
 
-All benchmarks are in the [Arch repository](https://github.com/genaray/Arch/tree/master/src) and the raw data in `docs/benchmark-data`.
+The benchmark projects are in the [Arch repository](https://github.com/genaray/Arch/tree/master/src). Run the commands from a checkout and record its commit SHA, package versions, CPU, OS and runtime alongside the results. The current repository targets .NET 10 as well as .NET 8, so install the SDKs required by that checkout before building.
 
 ```console
 # Arch against other ECS, one process per benchmark, optionally with a fully optimizing JIT
@@ -260,4 +260,4 @@ dotnet run -c Release --project src/Arch.Benchmarks.Comparison -- latency
 dotnet run -c Release --project src/Arch.Benchmarks -- --filter "*AddRemoveBenchmark*"
 ```
 
-The comparison with other ECS can also run in the CI of the Arch repository. Start the workflow by hand with `run_comparison` set to `yes`, or label a pull request with `benchmark-comparison`.
+The comparison can also run in [Arch's GitHub Actions workflow](https://github.com/genaray/Arch/actions). Start it manually with `run_comparison` set to `yes`, or label a pull request with `benchmark-comparison`. The job publishes tables in its run summary and uploads a `comparison-results` artifact containing benchmark reports and the memory and latency measurements. Locally, BenchmarkDotNet writes its reports to `BenchmarkDotNet.Artifacts` unless you specify another artifacts directory.

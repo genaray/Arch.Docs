@@ -1,85 +1,61 @@
 ---
-description: FAQ, frequently asked questions.
+description: Answers about Arch ECS performance, Friflo comparisons, component safety, supported engines, AOT and optional extensions.
 ---
 
 # FAQ
 
-<details>
+## Which projects is Arch suitable for?
 
-<summary>Can i support this project?</summary>
+Games, simulations and data-oriented applications that process many objects with flexible component sets. Arch works independently of a game engine. Start with the [Quickstart](../getting-started.md) or check [platform compatibility](../platforms.md).
 
-Of course you can! By either becoming a [contributor](https://github.com/genaray/Arch/blob/master/CONTRIBUTING.MD) and actively participating in the ecosystem or by [supporting Arch financially](https://github.com/sponsors/genaray)! We are happy about any help!
+## Is Arch the fastest C# ECS?
 
-</details>
+**Arch is among the fastest C# ECS libraries for optimized queries in our [C# ECS query comparison](comparison.md#query-performance)** and leads its entity-creation and bulk structural-change cases. In the 100,000-entity SIMD test, Arch measured 10.5 µs against Frent's 10.1 µs and Friflo's 11.2 µs.
 
-<details>
+Performance depends on the operation, API and configuration. The comparison also shows where other libraries lead, including some per-entity operations. Read the [benchmark methodology and results](benchmarks.md) before applying a result to your workload.
 
-<summary>Which projects is Arch suitable for?</summary>
+## Why is Arch a strong all-round choice?
 
-Especially for **games** or **simulations**... but also data-oriented applications where it is important to have and query a lot of flexible data!
+Arch combines top-tier queries, fast creation and bulk changes, configurable memory layout and a bare-minimum core. Use the core directly, then add [systems and tools](../extensions/page-3/README.md) as your application needs them. This is a useful balance for developers who value both performance and a small, explicit API.
 
-</details>
+## How does Arch compare with Friflo?
 
-<details>
+Arch emphasizes top-tier query performance, a small core, configurable chunks, growth and trimming, and fast bulk operations. Friflo provides more integrated features and is faster in some measured per-entity operations. The [Arch vs Friflo section](comparison.md#arch-vs-friflo-ecs) explains the choices and links to the measurements.
 
-<summary>Why do other ECS-Frameworks claim to be faster?</summary>
+## Are component accesses checked?
 
-You may have seen that Arch performs well in some benchmarks, but slower than some ECS frameworks. Does this mean that Arch is slow or poorly optimized? No, its the opposite! Every benchmark is implemented differently and sometimes uses a different (often outdated) Arch version. In addition, Arch has something that many other ECS do not have, [**Chunks**](../documentation/archetypes-and-chunks.md). [**Chunks**](../documentation/archetypes-and-chunks.md) allow you to create huge amounts of entities at runtime and even remove them later to free up memory, but this adds a bit of overhead. It's a trade-off that's worth it though!
+In **Arch 3.2.0**, generic `Get<T>` and `Set<T>` throw `IndexOutOfRangeException` for a missing component in Debug and Release builds. Use `TryGet` or `TryGetRef` when a component is optional.
 
-</details>
+These checks do not validate entity lifetimes or make arbitrary structural changes safe during iteration. See [Safety and component access](../documentation/safety.md) for the exact guarantees.
 
-<details>
+## Can I use classes as components?
 
-<summary>Why doesn't Arch have XYZ?</summary>
+Yes. Components can be structs or classes, without a required interface or base class. Structs without managed references are a useful starting point for data processed in tight loops. Choose based on your data and ownership requirements.
 
-Arch's mantra is to be [**bare minimum**](../documentation/concepts.md#archs-promise). A basic ECS that can be quickly and easily integrated anywhere with the possibility to expand it according to your own wishes. Thus we support clean code, separation of concerns and KISS as programming principles. Arch only does what it is supposed to do, to be a **high-performance ECS** that is easy to use and gives YOU the tools. Nothing more and nothing less, no hidden operations in the background. For everything else there is [**Arch.Extended**](../extensions/page-3/), a collection of tools and libraries that extend Arch.
+## Can I change entities while querying?
 
-</details>
+Use a [structural query](../examples-and-guidelines/structural-changes.md#structural-changes-while-querying) for immediate creation, destruction, additions or removals during iteration. Use a [CommandBuffer](../documentation/utilities/commandbuffer.md) to defer changes, including changes requested by parallel queries.
 
-<details>
+## Can queries run on multiple threads?
 
-<summary>Can i use Arch in an Engine?</summary>
+Yes. [Parallel queries](../documentation/optimizations/multithreading.md) distribute chunks across the shared job scheduler and let the calling thread participate. Reuse the scheduler and keep callbacks free of data races on shared state.
 
-You can do that too. You can use Arch anywhere you use **.NET Standard 2.1**, **.NET 6** or **.NET 8**. This means you can use Arch in a pure C# project or in an engine like [**Unity, Godot or Stride**](https://github.com/genaray/Arch/wiki/Integration-Guides)!
+## Which engines and .NET versions are supported?
 
-</details>
+Arch targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. It can be integrated with Unity, Godot, MonoGame, Stride and compatible .NET applications. Engine packages, AOT backends and source integration have different requirements; see [Platforms and compatibility](../platforms.md).
 
-<details>
+## Is Arch AOT compatible?
 
-<summary>Is Arch AOT compatible?</summary>
+Arch supports AOT usage with explicit [component registration](../documentation/utilities/component-registration.md) where needed. [Arch.AOT.SourceGenerator](../extensions/page-3/arch.aot.sourcegenerator.md) can generate registration code. Validate the component and generic query combinations used by your target build.
 
-Arch also **works** in **AOT** environments. Depending on how you use it, however, you may have to [**register the components**](../documentation/utilities/component-registration.md) in advance or simply use [**Arch.Aot-SourceGenerator**](https://github.com/genaray/Arch.Extended/wiki/AOT-Source-Generator).
+## Why are systems, persistence and other tools separate?
 
-</details>
+The core provides ECS storage and processing. [Arch.Extended](../extensions/page-3/README.md) adds systems, persistence, relationships, source generators and an inspector. Install only the tools your application needs.
 
-<details>
+## Does Arch replace a spatial index or a game engine?
 
-<summary>Can i use managed structs and classes as components with Arch?</summary>
+No. Combine it with a renderer, physics engine, spatial index or other application-specific tools. Queries filter component types; they do not automatically provide spatial lookup.
 
-You can do that too! In arch you can simply use classes and structs as components without having to play around with pointers or forcing only structs. This even has some advantages, it is faster to develop with it! If you want to get the **maximum performance** out of it, we still recommend using only **unmanaged structs** as components.
+## How can I contribute?
 
-</details>
-
-<details>
-
-<summary>Can i run queries on multiple threads?</summary>
-
-Yes! Arch has [**parallel queries**](../documentation/optimizations/multithreading.md) that spread the chunks over all threads of the `World.SharedJobScheduler`, the calling thread helps out too. If you want to change entities from within them, use a [**CommandBuffer**](../documentation/utilities/commandbuffer.md), it is thread-safe.
-
-</details>
-
-<details>
-
-<summary>ECS for everything?</summary>
-
-ECS is a **tool** not a silver bullet. Sooner or later you will encounter problems that simply cannot be mapped as well with an ECS. Don't use an ECS for everything, but **complement** it **with other tools** that help you. Forcing it never works!
-
-</details>
-
-<details>
-
-<summary>How do i make queries run spatial?</summary>
-
-You don't. ECS is not intended to do everything, for this case you will likely require an additional data structure on top of Arch that is being used together.
-
-</details>
+[Report issues or contribute code](https://github.com/genaray/Arch), share an integration or example, or [sponsor development](https://github.com/sponsors/genaray).
