@@ -1,5 +1,5 @@
 ---
-description: Arch, a high-performance and bare minimum C# ECS.
+description: A fast, lightweight C# Entity Component System for games and simulations, with archetypes, configurable chunks and parallel queries.
 cover: .gitbook/assets/arch-banner-2.png
 coverY: 547.5749999999999
 layout:
@@ -28,67 +28,33 @@ layout:
     visible: true
 ---
 
-# 🌄 Why Arch?
+# Arch: a high-performance C# ECS
 
-Arch is a high-performance C# based Archetype & Chunks [Entity Component System](https://www.wikiwand.com/en/Entity_component_system) (ECS) for game development and data-oriented programming. To summarize:
+Arch is a lightweight **Entity Component System (ECS) for C#**. Build games, simulations and data-oriented applications with ordinary C# components, fast queries and a small core that works independently of your game engine.
 
-<details>
+## Why choose Arch?
 
-<summary>🏎️ FAST </summary>
+* **Leading performance.** Arch is the **fastest C# ECS for entity creation and bulk structural changes among the libraries in our [published comparison](misc/comparison.md)**, with competitive SIMD iteration. The comparison includes Friflo, Frent, DefaultEcs and Svelto.ECS.
+* **Worlds that grow and shrink.** [Archetypes and configurable chunks](documentation/archetypes-and-chunks.md) keep component data dense, grow component storage in steps and let you release unused chunks with `World.TrimExcess()`.
+* **Plain C# components.** Use structs or classes without implementing a component interface. Start with a delegate query; use inline queries, chunk loops or source generation when you need them.
+* **Parallel processing.** [Parallel queries](documentation/optimizations/multithreading.md) distribute chunks across workers using Arch's allocation-free job scheduler.
+* **A small, extensible core.** Add systems, persistence, relationships, source generators and an inspector through [Arch.Extended](extensions/page-3/README.md).
 
-Best cache efficiency, iteration, and allocation speed. Plays in the same league as C++/Rust ECS Libs!
+Read [Arch compared with other C# ECS libraries](misc/comparison.md) for results, configuration and trade-offs, or go straight to the [benchmark details](misc/benchmarks.md).
 
-</details>
+## Get started
 
-<details>
-
-<summary>🚀 <em><strong>FASTER</strong></em></summary>
-
-Arch is on average quite faster than other ECS implemented in C#. Check out this [Benchmark](https://github.com/Doraku/Ecs.CSharp.Benchmark)!
-
-</details>
-
-<details>
-
-<summary>🤏 <em><strong>BARE MINIMUM</strong></em></summary>
-
-Not bloated, it's small and only provides the essentials for you!
-
-</details>
-
-<details>
-
-<summary>☕️ <em><strong>SIMPLE</strong></em> </summary>
-
-Promotes a clean, minimal, and self-explanatory API that is simple by design. Check out the [Wiki](https://github.com/genaray/Arch/wiki)!
-
-</details>
-
-<details>
-
-<summary>💪 <em><strong>MAINTAINED</strong></em> </summary>
-
-It's actively being worked on, maintained, and comes along several [Extensions](https://github.com/genaray/Arch.Extended)!
-
-</details>
-
-<details>
-
-<summary>🚢 <em><strong>SUPPORT</strong></em> </summary>
-
-Targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10, so you can use it with Unity, Godot or another compatible C# project.
-
-</details>
-
-## Example <a href="#preparing-for-an-adventure" id="preparing-for-an-adventure"></a>
-
-Install Arch 3.2.0 in a C# console project:
+Install the package in your C# project:
 
 ```sh
 dotnet add package Arch --version 3.2.0
 ```
 
-Replace `Program.cs` with this example. It creates an entity and updates its position:
+Follow the [Quickstart](getting-started.md) to create a project, run a complete example and learn the basic API.
+
+## Example <a href="#preparing-for-an-adventure" id="preparing-for-an-adventure"></a>
+
+This complete `Program.cs` creates an entity and updates its position:
 
 ```csharp
 using System;
@@ -113,23 +79,20 @@ public record struct Velocity(float Dx, float Dy);
 ```
 
 {% hint style="info" %}
-This example is just a foretaste, more syntax and API await you on your adventure! Even non-generic ones and some without lambdas!
+Arch targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. See [platforms and engine integration](platforms.md) for Unity, Godot, MonoGame, Stride and AOT setup.
 {% endhint %}
 
 ## Next steps <a href="#setting-off-on-an-odyssey" id="setting-off-on-an-odyssey"></a>
 
-* Learn how to [create entities and access components](documentation/entity.md).
-* [Filter and iterate entities](documentation/query.md).
-* Read the [rules for changes during queries](examples-and-guidelines/page-2.md).
-* Explore the optional [extensions](extensions/page-3/README.md).
+| I want to… | Read |
+| --- | --- |
+| Understand entities, components and systems | [ECS concepts](documentation/concepts.md) |
+| Create entities and access their data | [Entities and components](documentation/entity.md) |
+| Filter and update entities | [Queries](documentation/query.md) |
+| Create, destroy or change entities while iterating | [Changes during queries](examples-and-guidelines/page-2.md) |
+| Understand component checks and reference lifetimes | [Safety and component access](documentation/safety.md) |
+| Optimize a measured bottleneck | [Performance guide](documentation/optimizations/README.md) |
 
-## Socials
+## Community and support
 
-Get involved!
-
-* [Github](https://github.com/genaray/Arch)
-* [Discord](https://discord.gg/htc8tX3NxZ)
-
-## Support this project!
-
-But before you leave, take a moment to value this project. Do you notice anything? It is completely **open source**! You can **contribute** and **change** every aspect! So if you like it, [**leave a star** ⭐](https://github.com/genaray/Arch) and [**buy us a coffee** ☕](https://github.com/sponsors/genaray) to support further development!
+Arch is open source under the Apache 2.0 license. Browse the [source and releases](https://github.com/genaray/Arch), ask questions on [Discord](https://discord.gg/htc8tX3NxZ), or [support development](https://github.com/sponsors/genaray).

@@ -1,23 +1,37 @@
 ---
-description: Unity and how to use Arch with it.
+description: Install Arch ECS in Unity with NuGetForUnity, compatible DLLs or Arch.Unity, and prepare component registration for IL2CPP.
 ---
 
-# Unity
+# Using Arch ECS with Unity
 
-How do I actually use Arch in Unity? There are several ways, let's take a look at them because all of them have advantages and disadvantages.
-
-## Dlls
-
-The easiest way is to integrate Arch through its dlls. When building each version, dlls for the different versions are created and uploaded to [Arch CI/CD Pipeline](https://github.com/genaray/Arch/actions). You can simply put them in the assets/plugins folder and you can use arch everywhere. The only disadvantage is that you need not only Arch dlls but also the dlls of Arch's dependencies. This includes `Arch.LowLevel`, `Collections.Pooled`, `CommunityToolkit.HighPerformance`, `Microsoft.Extensions.ObjectPool`, `System.Runtime.CompilerServices.Unsafe`, `ZeroAllocJobScheduler` and possibly `Arch.System` and co depending on what you want to use additionally. Arch targets .NET Standard 2.1, which Unity supports. An example project can be found [here](https://github.com/decentraland/unity-explorer/tree/dev/Explorer/Assets/Plugins/Arch).
+Arch's .NET Standard 2.1 assemblies can be used in compatible Unity projects. Choose one installation method and keep Arch and its dependencies on compatible versions.
 
 ## NuGetForUnity
 
-Another option is to use [Unity Nuget.](https://github.com/GlitchEnzo/NuGetForUnity) This allows you to integrate nuggets such as the one from Arch relatively easily and makes things a lot easier for you.
+[NuGetForUnity](https://github.com/GlitchEnzo/NuGetForUnity) installs NuGet packages into a Unity project and resolves their dependencies. Install the `Arch` package at the release you intend to use; these docs use **3.2.0**.
+
+Add [Arch.Extended](extensions/page-3/README.md) packages only for features you need, such as systems or source generators.
+
+## DLLs
+
+Alternatively, use compatible prebuilt assemblies from [Arch releases](https://github.com/genaray/Arch/releases) or [build artifacts](https://github.com/genaray/Arch/actions).
+
+Place the assemblies in your Unity project's `Assets/Plugins` folder. Include **all transitive dependencies for the chosen release**, not only `Arch.dll`. Use the .NET Standard 2.1 assets and avoid mixing dependencies from different releases.
 
 ## Arch.Unity
 
-There is also [Arch.Unity](https://github.com/AnnulusGames/Arch.Unity), a community library that makes the integration of Arch into Unity much easier and comes with some cool additional features.
+[Arch.Unity](https://github.com/AnnulusGames/Arch.Unity) is a community integration with additional Unity-specific features. Follow its installation guide and check the Arch and Unity versions it supports.
 
 ## Sources
 
-As a last resort, it is also possible to simply copy Arch's source code into unity. But since Arch uses a newer C# version, it is possible that some methods are not available and you have to replace them manually with Unity-compatible methods.
+Source integration is also possible, but Arch's source can use a newer C# toolchain than your Unity version supports. Prefer packaged assemblies unless you intend to maintain the required source and build adaptations.
+
+## World lifetime and updates
+
+Create a `World` when your scene or simulation starts, keep it across updates and dispose it when the owner shuts down. Run your queries or systems from Unity's update loop.
+
+The [Quickstart](getting-started.md) demonstrates the core API. [Arch.System](extensions/page-3/arch.system.md) organizes logic into reusable systems.
+
+## IL2CPP and AOT
+
+For IL2CPP builds, follow [component registration](documentation/utilities/component-registration.md) and the [AOT source generator guide](extensions/page-3/arch.aot.sourcegenerator.md) where needed. Test a player build with your component and query types; successful execution in the Editor does not validate the AOT build.

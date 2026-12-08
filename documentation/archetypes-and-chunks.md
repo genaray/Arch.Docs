@@ -1,62 +1,49 @@
 ---
-description: Archetypes & Chunks, the underlying foundation and storage structure.
+description: How Arch ECS archetypes and configurable chunks keep component data dense, support parallel queries and manage growing worlds.
 ---
 
-# Archetypes & Chunks
+# Archetypes and chunks
 
-As you look at your entities, you realise that many of them are similar. They even have an **identical structure**.
-
-And this is exactly where **archetypes** come into play. An **archetype** is something **like a table** in a database; it c**ontains all** [**entities**](entity.md) **with exactly the same component structure**. They are part of the [**World**](world.md) and each new combination of entities is stored in a new archetype.
-
-You don't need to worry about creating them, it all happens on its own under the bonnet.
+Arch groups entities by their component types and stores their data in chunks. This combines dense iteration with component storage that can grow and release unused chunks.
 
 ## Archetype
 
-So what have we learnt? **The structure** of an entity **determines** its **archetype**!
-
-<pre class="language-csharp"><code class="lang-csharp"><a data-footnote-ref href="#user-content-fn-1">var dwarf = world.Create(new Dwarf(), new Position(), new Velocity());</a>
-<a data-footnote-ref href="#user-content-fn-2">var elf = world.Create(new Elf(), new Position(), new Velocity());</a>
-</code></pre>
-
-{% hint style="info" %}
-All elves with the same structure are therefore in one archetype. And all dwarves with the same structure in another.
-{% endhint %}
-
-Let's look at another example.
+An **archetype** contains entities with exactly the same component types. Component values do not determine the archetype.
 
 ```csharp
-var dwarf = world.Create(new Dwarf(), new Position(), new Velocity());
-var miningDwarf = world.Create(new Dwarf(), new Position(), new Velocity(), new Pickaxe());
+var player = world.Create(new Position(0, 0), new Velocity(1, 1));
+var enemy = world.Create(new Position(10, 0), new Velocity(-1, 0));
+var stationary = world.Create(new Position(5, 5));
 ```
 
-{% hint style="success" %}
-Even though they are both dwarves, they are still in two different archetypes as their structure is different.&#x20;
-{% endhint %}
+`player` and `enemy` share an archetype. `stationary` belongs to another because it has no `Velocity` component. The world creates archetypes automatically.
 
-And now all entities with the same structure cuddle up very close to each other in their archetype, nice... right?
+Adding or removing a component moves the entity to a matching archetype. Updating a component value leaves it in the same archetype. A query matches archetypes first, then processes their chunks.
 
-{% hint style="info" %}
-Every archetype has a `Version`. It increases whenever entities enter or leave it, so if it did not change between two checks, the entities in this archetype did not change either. A cheap way to detect changes without looking at all entities.
-{% endhint %}
+An archetype's `Version` changes when entities enter or leave it. This tracks membership changes, not writes to component values.
 
 ## Chunk
 
-So now you've learnt what an **archetype** is. But what is this **chunk** that was mentioned earlier?
+A **chunk** stores a group of entities and their component arrays. Each component type has its own dense array, so a query reads values of the same type sequentially.
 
-Well, while **archetypes do the grouping**, **chunks** are the place where the **entities** and their **components** are **stored in memory**. This also happens under the bonnet and you don't notice much of it.
+* Growing component storage adds chunks instead of resizing one component array across the entire archetype.
+* [Parallel queries](optimizations/multithreading.md) distribute chunks among workers.
+* `World.TrimExcess()` releases unused storage after the world shrinks.
 
-Each chunk has **16KB of memory** by default which is used entirely for entities and their components. The components of the entities in a chunk lie right next to each other, so they are read one after another when the entities and components are enumerated. Chunks are also the pieces that [**parallel queries**](optimizations/multithreading.md) hand to your threads.&#x20;
+Chunks use a **16 KB base size by default**. This is a layout budget, not a guarantee of one allocation or exactly 16 KB of total managed memory. Arch increases the layout to a multiple of the base size when necessary to fit the configured minimum entity count.
 
-Another advantage is that **each archetype has N chunks**, so new chunks can be quickly **allocated** for more entities or existing chunks can be **trimmed** to free up memory. The best of the best to keep your world running!
+## Choose a chunk size
 
-{% hint style="info" %}
-The size of the chunks adapts dynamically, the **default** base size is **16KB** but the archetype decides based on the composition of the entities whether larger chunks might make sense. **If too few entities fit into a chunk, all chunks are enlarged to the next largest multiple of the base size.** The base chunk size and the minimum number of entities that fit into each chunk can be adjusted when creating the [`World`](world.md).
-{% endhint %}
+Configure `chunkSizeInBytes` and `minimumAmountOfEntitiesPerChunk` when [creating a world](world.md#customize). Existing worlds keep their configuration.
 
-{% hint style="success" %}
-With **very many entities** a bigger chunk can be faster. In our benchmark with 1,000,000 entities and two components, 64KB chunks iterated as fast as one big array, while the 16KB default was about a third slower. The downside is that every archetype reserves at least one chunk, so more archetypes use more memory. For worlds with fewer entities the default is just as fast. You set the size with `chunkSizeInBytes` when you create the [`World`](world.md).
-{% endhint %}
+Larger chunks can improve iteration with many entities. In the [recorded chunk-size benchmark](../misc/benchmarks.md#chunk-size), increasing the base size from 16 KB to 256 KB improved SIMD iteration over 1,000,000 entities from 223 µs to 167 µs. The trade-off is more reserved space per archetype, especially when many archetypes have few entities.
 
-[^1]: Creates a dwarf entity which is in an archetype containing all entities with exactly the same components.
+Start with the default and measure with your component sizes and entity counts.
 
-[^2]: Creates an elf entity which is in a different archetype where all entities have exactly the same components.
+## Grow and release storage
+
+Destroying entities makes their slots available for reuse. After a substantial reduction in entity count, call `world.TrimExcess()` outside iteration to release unused chunks and remove empty archetypes. Do this at a maintenance point rather than every update.
+
+Metadata and pooled arrays also contribute to memory use. Trimming reduces unused storage but does not guarantee that process memory falls in proportion to the surviving entity count.
+
+See the [C# ECS comparison](../misc/comparison.md#growing-and-shrinking) for growth measurements and [Safety and component access](safety.md) before keeping references to chunk data.

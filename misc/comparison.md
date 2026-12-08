@@ -1,19 +1,29 @@
 ---
-description: Arch compared to other ECS frameworks, and why you should choose it.
+description: Compare Arch ECS with Friflo, Frent, DefaultEcs and Svelto.ECS using entity creation, bulk operations, iteration and memory measurements.
 ---
 
-# Comparison
+# C# ECS comparison: Arch, Friflo, Frent and more
 
-Which ECS should you choose? There are many good ones and none is the best at everything. So here is an honest look at what sets Arch apart, how fast it is next to the others and where they are ahead.
+**Arch is the fastest C# ECS for entity creation and bulk structural changes among the libraries in this published comparison.** It also delivers competitive SIMD iteration, configurable chunks and explicit control over unused storage.
+
+The tables compare Arch with **Friflo.Engine.ECS, Frent, DefaultEcs and Svelto.ECS**. The result depends on the operation, API and configuration: Arch does not lead every row. Use this page to choose a library and the [benchmark details](benchmarks.md) to inspect the recorded methodology.
+
+## Arch vs Friflo ECS
+
+Choose **Arch** when you need fast entity creation, query-based bulk changes, configurable chunks and a small core with optional tools. In the recorded growth test, Arch created 1,000,000 entities in 25.1 ms with 42 MB allocated, compared with Friflo's 41.8 ms and 72 MB.
+
+Friflo was faster for the recorded per-entity component reads and writes, and for adding and removing components one entity at a time. It also provides integrated features such as systems and SIMD helpers; Arch offers systems through [Arch.Extended](../extensions/page-3/README.md) and lets you write SIMD chunk loops directly.
+
+For current Arch 3.2.0 component checks and reference rules, see [Safety and component access](../documentation/safety.md). The benchmark run below used an earlier development build, identified in the version table.
 
 ## What sets Arch apart
 
 * **Archetypes & chunks.** Entities with the same components live together in fixed-size [**chunks**](../documentation/archetypes-and-chunks.md). Your world grows chunk by chunk without copying huge arrays, and unused memory can be **trimmed** again.
-* **Stable speed.** Arch iterates at the same speed no matter how entities were created or changed. ECS that keep every component in its own pool become several times slower (see below).
+* **Dense iteration.** Arch avoids the scattered-pool slowdown in the recorded iteration test. Frent and Friflo share this archetype-based property.
 * **Fast on many entities.** Creating, destroying, adding and removing with a [**query**](../documentation/optimizations/batch-and-bulk.md) handles thousands of entities in one go, up to **9 times faster** than the others.
-* **No garbage.** Queries and iteration do not allocate.
+* **Allocation-free iteration.** Queries can process existing component data without allocations. Application callbacks and world growth can still allocate.
 * **Plain C#.** Use classes and structs as [**components**](../documentation/entity.md), no pointers and no code generation required.
-* **Runs anywhere.** .NET Standard 2.1, .NET 6 and 8, so in a pure C# project, in Unity, Godot or Stride.
+* **Engine-independent.** Targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. See [platforms and compatibility](../platforms.md) for engine and AOT integration.
 * **Parallel out of the box.** The [**JobScheduler**](../documentation/optimizations/jobscheduler.md) and parallel queries are part of Arch, no extra package.
 * **Bare minimum, but not alone.** The core only does what an ECS has to do. [**Arch.Extended**](../extensions/page-3/) adds systems, an event bus, relationships, persistence and an inspector when you need them.
 
@@ -24,11 +34,11 @@ How does Arch do in the benchmarks below? In short:
 | | Result |
 | --- | --- |
 | Creating entities | 🥇 **The fastest**, one by one and in bulk (up to 5 times faster than Frent) |
-| Many entities at once (by query) | 🥇 **The fastest**, destroying 4.5 times and adding/removing 3.6 times faster than the next best |
+| Many entities at once (by query) | 🥇 **The fastest recorded paths**, destroying 4.4 times and adding/removing 3.6 times faster than the next best at 100,000 entities |
 | Growing a world | 🥇 **The fastest**, 1.7 to 1.9 times faster than Frent and Friflo with 42% less memory |
 | Giving memory back | 🥇 **The only one besides DefaultEcs that can trim**, and it frees the most |
 | Iterating with SIMD | 🥈 **On par** with Frent and Friflo (within 5%) |
-| Iterating with a chunk loop | 🥇 **Faster than Friflo and Frent's inline query**, a parallel query faster still |
+| Iterating with a chunk loop | The `Unsafe.Add` variant is faster than Frent's inline query; the `Span` variant is faster than Friflo's chunk loop in this test |
 | Entities that are scattered | 🥇 **No slowdown at all**, like Frent and Friflo |
 | Destroying one by one | 🥈 On par with Frent, faster with 100,000 entities |
 | Reading and writing through `EntityData` | 🥈 On par with Frent in random order |
@@ -77,7 +87,7 @@ Adds the value of one component to another one, in microseconds. SIMD means that
 | DefaultEcs | 225.9 |
 
 {% hint style="success" %}
-With a [**chunk**](../documentation/archetypes-and-chunks.md) loop and SIMD written by hand Arch is within 4% of Frent's SIMD helper and faster than the one of Friflo. Its parallel query is faster than Frent on one thread, the `Unsafe.Add` loop is 11% faster than Frent's inline query, and the `Span` loop is 21% faster than Friflo's chunk loop. `InlineQuery` and the generated code are 1.2 times as slow as Frent's inline query.
+With a hand-written [**SIMD chunk loop**](../documentation/archetypes-and-chunks.md), Arch is within 4% of Frent and faster than Friflo in this 100,000-entity test. The parallel rows use multiple cores; the other rows use one thread. The `Unsafe.Add` loop is 11% faster than Frent's inline query, while Arch's `InlineQuery` is 1.2 times as slow.
 {% endhint %}
 
 ### Creating entities
@@ -95,12 +105,12 @@ Creating 100,000 entities in a new world, in milliseconds. "One by one" is a `Cr
 | Svelto.ECS | 39.8 |
 
 {% hint style="success" %}
-Every way of creating entities in Arch is faster than any way of the other libraries. Memory is reserved first with `EnsureCapacity`, for Arch as for the others that have such a method.
+All recorded Arch creation variants are faster than the competing creation variants listed here. Memory is reserved first with `EnsureCapacity` where available. See the [complete results](benchmarks.md#creating-entities) for the exact APIs.
 {% endhint %}
 
 ### Many entities at once
 
-Destroying, adding and removing with **one query** instead of one call per entity. This is where [**chunks**](../documentation/archetypes-and-chunks.md) shine, because whole chunks are processed at once. In milliseconds:
+Destroying, adding and removing with **one query** instead of one call per entity is a strength of Arch's [bulk API](../documentation/optimizations/batch-and-bulk.md). The table compares these bulk operations with the recorded per-entity paths in the other libraries; it measures the chosen API as well as storage design. In milliseconds:
 
 | Operation | Arch, by query | Next best | The others |
 | --- | ---: | --- | --- |
@@ -189,14 +199,14 @@ We want you to choose Arch for the right reasons, so this is where others are be
 * **Adding and removing one at a time.** Adding and removing components one call at a time takes about 2 times longer than in Frent and Friflo, and almost 6 times longer than in DefaultEcs, which moves nothing. With a query Arch is the fastest.
 * **Convenient iteration.** Frent's inline query is 1.2 times faster than Arch's `InlineQuery`. In Arch you get more speed with a hand written [**chunk**](../documentation/archetypes-and-chunks.md) loop, with `GetUsedSpan<T>()` or with the parallel query.
 * **SIMD helpers.** Frent and Friflo.Engine.ECS ship helpers to process components with SIMD. In Arch you write the loop yourself.
-* **Less out of the box.** Arch is [**bare minimum**](../documentation/concepts.md#archs-promise) by design, so systems, events or persistence come with [**Arch.Extended**](../extensions/page-3/) and not with the core.
+* **Optional higher-level tools.** Arch keeps the core small. Systems, persistence and an inspector come through [**Arch.Extended**](../extensions/page-3/README.md); built-in entity events are a separate core build option.
 {% endhint %}
 
 ## Choose Arch if...
 
-* your entities change a lot, and you want that to **never make your iteration slower**.
+* you want **dense component storage** as entities are created, removed and regrouped.
 * you create, destroy or change **many entities at once**, for example waves of enemies, projectiles or particles.
-* you want **no garbage** and a world that can **grow and shrink** at runtime.
+* you want **allocation-free query iteration** and control over a world's **growth and unused storage**.
 * you want to use **classes and structs** without pointers or code generation.
 * you work in **Unity, Godot, Stride** or a plain .NET project.
 * you want a small core that is **easy to learn** and tools around it ONLY when you need them.

@@ -1,31 +1,47 @@
 # Table of contents
 
-* [🌄 Why Arch?](README.md)
+* [Why Arch?](README.md)
 
-## 📖 Documentation
+## Getting started
 
-* [Concepts](documentation/concepts.md)
+* [Quickstart](getting-started.md)
+* [ECS concepts](documentation/concepts.md)
+* [C# ECS comparison](misc/comparison.md)
+* [Benchmarks](misc/benchmarks.md)
+* [FAQ](misc/faq.md)
+
+## Core API
+
 * [World](documentation/world.md)
-* [Entity](documentation/entity.md)
-* [Query](documentation/query.md)
-* [Archetypes & Chunks](documentation/archetypes-and-chunks.md)
-* [Optimizations](documentation/optimizations/README.md)
-  * [Query-Techniques](documentation/optimizations/query-techniques.md)
-  * [Pass on data](documentation/optimizations/pass-on-data.md)
-  * [Batch and Bulk](documentation/optimizations/batch-and-bulk.md)
+* [Entities and components](documentation/entity.md)
+* [Queries](documentation/query.md)
+* [Archetypes and chunks](documentation/archetypes-and-chunks.md)
+* [Safety and component access](documentation/safety.md)
+* [Changes during queries](examples-and-guidelines/page-2.md)
+* [Structural changes](examples-and-guidelines/structural-changes.md)
+
+## Performance
+
+* [Performance guide](documentation/optimizations/README.md)
+  * [Query techniques](documentation/optimizations/query-techniques.md)
+  * [Passing data to queries](documentation/optimizations/pass-on-data.md)
+  * [Batch and bulk operations](documentation/optimizations/batch-and-bulk.md)
   * [PURE\_ECS](documentation/optimizations/pure_ecs.md)
   * [Multithreading](documentation/optimizations/multithreading.md)
-  * [JobScheduler](documentation/optimizations/jobscheduler.md)
+  * [Job scheduler](documentation/optimizations/jobscheduler.md)
   * [EntityData](documentation/optimizations/entitydata.md)
-* [Utilities](documentation/utilities/README.md)
-  * [Component Registration](documentation/utilities/component-registration.md)
+
+## Utilities
+
+* [Utilities overview](documentation/utilities/README.md)
+  * [Component registration](documentation/utilities/component-registration.md)
   * [Non-generic API](documentation/utilities/non-generic-api.md)
   * [EntityReference](documentation/utilities/entityreference.md)
   * [CommandBuffer](documentation/utilities/commandbuffer.md)
   * [Events](documentation/utilities/events.md)
-  * [Dangerous Extensions](documentation/utilities/dangerous-extensions.md)
+  * [Dangerous extensions](documentation/utilities/dangerous-extensions.md)
 
-## 🧩 Extensions
+## Extensions
 
 * [Arch.Extended](extensions/page-3/README.md)
   * [Arch.System](extensions/page-3/arch.system.md)
@@ -39,17 +55,13 @@
   * [Arch.Extended.Inspector](extensions/page-3/arch.extended.inspector.md)
 * [Arch.JobScheduler](extensions/arch.jobscheduler.md)
 
-## 💡 Examples & Guidelines
+## Examples and engine integration
 
-* [Arch.Samples](examples-and-guidelines/arch.samples.md)
-* [Entities in Query](examples-and-guidelines/page-2.md)
-* [Structural changes](examples-and-guidelines/structural-changes.md)
-
-***
-
+* [Platforms and compatibility](platforms.md)
 * [Unity](unity.md)
+* [Example projects](examples-and-guidelines/arch.samples.md)
 
-## 🎮 Projects using Arch
+## Projects using Arch
 
 * [Cubetory](projects-using-arch/cubetory.md)
 * [Trailblazers](projects-using-arch/skylandkingdoms.md)
@@ -57,9 +69,6 @@
 * [EquilibriumEngine-CSharp](projects-using-arch/equilibriumengine-csharp.md)
 * [Rougelite-Survivor](projects-using-arch/rougelite-survivor.md)
 
-## ✏️ Misc
+## Project
 
 * [Roadmap](misc/page-4.md)
-* [FAQ](misc/faq.md)
-* [Comparison](misc/comparison.md)
-* [Benchmarks](misc/benchmarks.md)
