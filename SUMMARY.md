@@ -1,6 +1,6 @@
 # Table of contents
 
-* [Arch — High-performance C# ECS](README.md "Why Arch?")
+* [Arch - High-performance C# ECS](README.md "Why Arch?")
 
 ## Getting started
 
