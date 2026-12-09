@@ -1,5 +1,5 @@
 ---
-description: A high-performance C# ECS with top-tier queries, configurable chunks and a bare-minimum core for games and simulations.
+description: Arch is a high-performance C# ECS for games and simulations. Explore archetype and chunk storage, fast queries, optional multithreading and a minimal core.
 cover: .gitbook/assets/arch-banner-2.png
 coverY: 547.5749999999999
 layout:
@@ -28,9 +28,9 @@ layout:
     visible: true
 ---
 
-# Arch: a high-performance C# ECS
+# Arch — High-performance C# ECS
 
-Arch is a high-performance **Entity Component System (ECS) for C#**. It combines **top-tier query performance, efficient memory growth and a bare-minimum core** for games, simulations and data-oriented applications. Use ordinary C# components and add higher-level tools when you need them.
+Arch is a high-performance **C# ECS (Entity Component System)** built on archetypes and configurable chunks. It combines **top-tier query performance, efficient memory growth and a bare-minimum core** for games, simulations and data-oriented applications. Use ordinary C# components and add higher-level tools when you need them.
 
 ## Why choose Arch?
 
@@ -100,4 +100,4 @@ Explore [games and tools built with Arch ECS](projects-using-arch/README.md), in
 
 ## Community and support
 
-Arch is open source under the Apache 2.0 license. Browse the [source and releases](https://github.com/genaray/Arch), ask questions on [Discord](https://discord.gg/htc8tX3NxZ), or [support development](https://github.com/sponsors/genaray).
+Arch is open source under the Apache 2.0 license. Visit the [Arch C# ECS website](https://genaray.github.io/Arch/), browse the [source and releases](https://github.com/genaray/Arch), ask questions on [Discord](https://discord.gg/htc8tX3NxZ), or [support development](https://github.com/sponsors/genaray).
