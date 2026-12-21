@@ -12,6 +12,7 @@ Explore games and tools built with **Arch**, a high-performance C# Entity Compon
 | [Trailblazers](skylandkingdoms.md) | Roguelite colony simulation and strategy game |
 | [Hivetide](ss14.md) | Tower defense and real-time strategy game |
 | [Orbital Parcel Recovery](orbital-parcel-recovery.md) | Top-down action game about recovering cargo with a courier robot |
+| [Thrive](thrive.md) | Open-source evolution simulator built with Godot and C# |
 | [EquilibriumEngine-CSharp](equilibriumengine-csharp.md) | Data-oriented C# game engine |
 | [Rougelite-Survivor](rougelite-survivor.md) | MonoGame survivor-style game |
 
