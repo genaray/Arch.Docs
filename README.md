@@ -96,7 +96,7 @@ Arch targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. See [platforms and e
 
 ## Projects using Arch
 
-Explore [games and tools built with Arch ECS](projects-using-arch/README.md), including [Orbital Parcel Recovery](projects-using-arch/orbital-parcel-recovery.md), [Cubetory](projects-using-arch/cubetory.md) and [Trailblazers](projects-using-arch/skylandkingdoms.md).
+Explore [games and tools built with Arch ECS](projects-using-arch/README.md), including [Thrive](projects-using-arch/thrive.md), [Orbital Parcel Recovery](projects-using-arch/orbital-parcel-recovery.md), [Cubetory](projects-using-arch/cubetory.md) and [Trailblazers](projects-using-arch/skylandkingdoms.md).
 
 ## Community and support
 

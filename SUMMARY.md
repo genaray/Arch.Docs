@@ -68,6 +68,7 @@
   * [Trailblazers](projects-using-arch/skylandkingdoms.md)
   * [Hivetide](projects-using-arch/ss14.md)
   * [Orbital Parcel Recovery](projects-using-arch/orbital-parcel-recovery.md)
+  * [Thrive](projects-using-arch/thrive.md)
   * [EquilibriumEngine-CSharp](projects-using-arch/equilibriumengine-csharp.md)
   * [Rougelite-Survivor](projects-using-arch/rougelite-survivor.md)
 
