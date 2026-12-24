@@ -17,12 +17,12 @@ Arch is **among the fastest C# ECS libraries for optimized queries** in the reco
 | Entities | Arch chunk size | Arch SIMD | Frent SIMD | Friflo SIMD |
 | --- | --- | ---: | ---: | ---: |
 | 100,000 | 16 KB (default) | **10.5 µs** | 10.1 µs | 11.2 µs |
-| 1,000,000 | 16 KB (default) | 223 µs | 167 µs | 163 µs |
+| 1,000,000 | 16 KB (default) | 223 µs | 167 µs | 166 µs |
 | 1,000,000 | 256 KB | **167 µs** | 167 µs | 163 µs |
 
 For 100,000 entities, Arch is within 4% of Frent and ahead of Friflo. With 1,000,000 entities and 256 KB chunks, it matches Frent and is within 3% of Friflo. Larger chunks reserve more space per archetype, so choose the layout for your workload.
 
-Callback style, SIMD, chunk size and threading affect query costs. See [all iteration variants](#iterating-entities) for delegate, inline, chunk and parallel results, and [chunk sizes](#chunk-size) for the memory/performance choice.
+Callback style, SIMD, chunk size and threading affect query costs. See [all iteration variants](benchmarks.md#iterating-entities) for delegate, inline, chunk and parallel results, and [chunk sizes](#chunk-size) for the memory/performance choice.
 
 ## Performance with a bare-minimum core
 
@@ -42,8 +42,8 @@ For current Arch 3.2.0 component checks and reference rules, see [Safety and com
 
 * **Archetypes & chunks.** Entities with the same components live together in fixed-size [**chunks**](../documentation/archetypes-and-chunks.md). Your world grows chunk by chunk without copying huge arrays, and unused memory can be **trimmed** again.
 * **Top-tier queries.** [SIMD chunk loops](#query-performance) place Arch among the fastest measured libraries; inline and parallel APIs let you choose the execution style.
-* **Dense iteration.** Arch avoids the scattered-pool slowdown in the recorded iteration test. Frent and Friflo share this archetype-based property.
-* **Fast on many entities.** Creating, destroying, adding and removing with a [**query**](../documentation/optimizations/batch-and-bulk.md) handles thousands of entities in one go, up to **9 times faster** than the others.
+* **Dense iteration.** Arch avoids the scattered-pool slowdown in the recorded iteration test.
+* **Bulk operations.** Arch led the recorded tests for bulk creation, destruction and component changes. See the [bulk API](../documentation/optimizations/batch-and-bulk.md).
 * **Allocation-free iteration.** Queries can process existing component data without allocations. Application callbacks and world growth can still allocate.
 * **Plain C#.** Use classes and structs as [**components**](../documentation/entity.md), no pointers and no code generation required.
 * **Engine-independent.** Targets .NET Standard 2.1, .NET 6, .NET 8 and .NET 10. See [platforms and compatibility](../platforms.md) for engine and AOT integration.
@@ -52,21 +52,21 @@ For current Arch 3.2.0 component checks and reference rules, see [Safety and com
 
 ## Arch at a glance
 
-How does Arch do in the benchmarks below? In short:
+Results cover 100,000 entities unless specified. The growth and trimming tests start with a target of 1,000,000 entities.
 
 | | Result |
 | --- | --- |
 | Creating entities | 🥇 **The fastest**, one by one and in bulk (up to 5 times faster than Frent) |
 | Many entities at once (by query) | 🥇 **The fastest recorded paths**, destroying 4.4 times and adding/removing 3.6 times faster than the next best at 100,000 entities |
-| Growing a world | 🥇 **The fastest**, 1.7 to 1.9 times faster than Frent and Friflo with 42% less memory |
-| Giving memory back | 🥇 **The only one besides DefaultEcs that can trim**, and it frees the most |
-| Iterating with SIMD | 🥈 **On par** with Frent and Friflo (within 5%) |
-| Iterating with a chunk loop | The `Unsafe.Add` variant is faster than Frent's inline query; the `Span` variant is faster than Friflo's chunk loop in this test |
-| Entities that are scattered | 🥇 **No slowdown at all**, like Frent and Friflo |
-| Destroying one by one | 🥈 On par with Frent, faster with 100,000 entities |
-| Reading and writing through `EntityData` | 🥈 On par with Frent in random order |
-| Adding and removing one by one | 🥉 About 2 times slower than Frent and Friflo |
-| Convenient iteration (`InlineQuery`) | 🥈 1.2 times slower than Frent's inline query, a hand written `Unsafe.Add` loop is faster |
+| Growing a world | **Lowest time and allocation** for 1,000,000 entities without preallocation (25.1 ms, 42 MB allocated) |
+| Giving memory back | **Lowest managed memory after trimming** (35.9 MB) |
+| Iterating with SIMD | Within 4% of Frent at 100,000 entities. At 1,000,000, Arch took 223 µs with default chunks and matched Frent at 167 µs with 256 KB chunks. |
+| Iterating with a chunk loop | Arch's `Unsafe.Add` loop took 28.1 µs and its `Span` loop took 42.1 µs |
+| Scattered entities | No measured slowdown for Arch (67.5 µs contiguous, 67.0 µs scattered) |
+| Destroying one by one | 2.97 ms, behind DefaultEcs and Friflo and ahead of Frent at 100,000 entities |
+| Reading and writing through `EntityData` | 1,161 µs in random order, close to Frent's 1,127 µs |
+| Adding and removing a component | [By query](#many-entities-at-once) **0.45 ms** vs. [one entity at a time](#one-entity-at-a-time) **9.24 ms** for 100,000 entities |
+| Inline iteration | Arch `InlineQuery` took 38.6 µs vs. 31.7 µs for Frent |
 
 ## Benchmarks
 
@@ -99,13 +99,15 @@ Adds the value of one component to another one, in microseconds. SIMD means that
 | **Arch, chunk loop with SIMD** | **10.5** |
 | Friflo, SIMD | 11.2 |
 | **Arch, parallel query** | **25.8** |
-| **Arch, parallel query with SIMD** | **27.1** |
+| **Arch, parallel chunk query with SIMD** | **27.1** |
 | **Arch, chunk loop with `Unsafe.Add`** | **28.1** |
 | Frent, inline query | 31.7 |
 | Arch, `InlineQuery` | 38.6 |
 | Arch, source generated | 39.0 |
 | **Arch, chunk loop with `Span`** | **42.1** |
 | Friflo, chunks | 53.4 |
+| Arch, delegate query | 152.1 |
+| Frent, delegate query | 182.6 |
 | Svelto.ECS | 190.3 |
 | DefaultEcs | 225.9 |
 
@@ -122,8 +124,9 @@ Creating 100,000 entities in a new world, in milliseconds. "One by one" is a `Cr
 | **Arch, one by one** | **1.3 to 2.3** |
 | **Arch, bulk** | **1.0** |
 | Frent, bulk | 2.7 |
-| Friflo, one by one | 3.7 |
-| Frent, one by one | 6.5 |
+| Friflo, resolved archetype | 3.69 |
+| Friflo, component values | 6.52 |
+| Frent, one by one | 6.55 |
 | DefaultEcs | 11.5 |
 | Svelto.ECS | 39.8 |
 
@@ -150,7 +153,7 @@ Arch destroys 1,000,000 entities **4.4 times faster** than the next best, and ad
 
 Because chunks have a fixed size, Arch grows without copying big arrays. Creating 1,000,000 entities in a new world **without reserving memory**:
 
-| Library | Time | Memory | Full garbage collections |
+| Library | Time | Allocated | Full garbage collections |
 | --- | ---: | ---: | ---: |
 | **Arch** | **25.1 ms** | **42 MB** | **0** |
 | Frent | 47.0 ms | 76 MB | 2 |
@@ -165,15 +168,18 @@ We expected chunks to also make single creates smoother, since nothing is copied
 
 ### Chunk size
 
-Iterating 1,000,000 entities, in microseconds. Frent and Friflo store everything in one big array and have no chunk size, in Arch you can choose one when you create the [`World`](../documentation/world.md) (`chunkSizeInBytes`).
+Iterating 1,000,000 entities, in microseconds. Only Arch uses the chunk size set on the [`World`](../documentation/world.md) (`chunkSizeInBytes`). The other rows show the timings recorded alongside each Arch configuration.
 
-| Variant | 16 KB (default) | 64 KB | 256 KB | Frent / Friflo (SIMD) |
-| --- | ---: | ---: | ---: | ---: |
-| Arch, `Span` loop | 498 | 435 | **419** | Friflo chunks 492 |
-| Arch, SIMD | 223 | 189 | **167** | 167 / 163 |
+| Variant | 16 KB (default) | 64 KB | 256 KB |
+| --- | ---: | ---: | ---: |
+| Arch, `Span` loop | 498 | 435 | **419** |
+| Arch, SIMD | 223 | 189 | **167** |
+| Friflo, chunks | 508 | 516 | 492 |
+| Friflo, SIMD | 166 | 169 | 163 |
+| Frent, SIMD | 167 | 168 | 167 |
 
 {% hint style="success" %}
-With **256 KB chunks** Arch's SIMD loop is as fast as Frent and within 3% of Friflo, and the `Span` loop is 15% faster than Friflo's. With 100,000 entities the size makes no difference, the default is just as fast.
+With **256 KB chunks** Arch's SIMD loop is as fast as Frent and within 3% of Friflo, and the `Span` loop is 15% faster than Friflo's. At 100,000 entities the tested chunk sizes were within 10% of each other.
 {% endhint %}
 
 ### Entities that are scattered
@@ -187,7 +193,7 @@ What if the entities you iterate are not stored next to each other? That happens
 | Svelto.ECS | 215.6 | 1,173.3 | 5.4x |
 
 {% hint style="success" %}
-[**Chunks**](../documentation/archetypes-and-chunks.md) keep the components of entities together, so Arch does not care where they were created. Libraries that store every component in its own pool become up to 5.7x slower. Frent and Friflo are archetype based as well and are not affected either.
+Arch's iteration time barely changed with padding. DefaultEcs took 3.9× as long and Svelto.ECS took 5.4× as long in this test.
 {% endhint %}
 
 ### One entity at a time
@@ -196,8 +202,10 @@ Destroying and changing entities **one call per entity**, in milliseconds for 10
 
 | Operation | Arch | Frent | Friflo | DefaultEcs |
 | --- | ---: | ---: | ---: | ---: |
-| Destroy | 3.0 | 3.7 | 2.5 | 2.3 |
-| Add and remove | 9.2 | 4.2 | 4.9 | 1.6 |
+| Destroy | 2.97 | 3.71 | 2.49 | 2.34 |
+| Add and remove | 9.24 | 4.25 | 4.86 | 1.63 |
+
+Arch took **2.17× as long as Frent** and **1.90× as long as Friflo** for per-entity add/remove calls. The [separate comparison with Arch 3.0.0](benchmarks.md#adding-and-removing) measures how Arch changed between builds. In that test, time fell from 9.33 ms to 8.33 ms (11%).
 
 Reading one component and writing another one of every entity, in microseconds:
 
@@ -219,8 +227,8 @@ Looking up the [**EntityData**](../documentation/optimizations/entitydata.md) on
 {% hint style="info" %}
 We want you to choose Arch for the right reasons, so this is where others are better:
 
-* **Adding and removing one at a time.** Adding and removing components one call at a time takes about 2 times longer than in Frent and Friflo, and almost 6 times longer than in DefaultEcs, which moves nothing. With a query Arch is the fastest.
-* **Convenient iteration.** Frent's inline query is 1.2 times faster than Arch's `InlineQuery`. In Arch you get more speed with a hand written [**chunk**](../documentation/archetypes-and-chunks.md) loop, with `GetUsedSpan<T>()` or with the parallel query.
+* **Adding and removing one at a time.** DefaultEcs, Frent and Friflo all finished ahead of Arch in the [per-entity test](#one-entity-at-a-time). When a single query selects the whole group, Arch recorded the [lowest time](#many-entities-at-once).
+* **Inline iteration.** Frent's inline query took 31.7 µs. Arch's `InlineQuery` took 38.6 µs. Arch's hand-written `Unsafe.Add` loop took 28.1 µs.
 * **SIMD helpers.** Frent and Friflo.Engine.ECS ship helpers to process components with SIMD. In Arch you write the loop yourself.
 * **Optional higher-level tools.** Arch keeps the core small. Systems, persistence and an inspector come through [**Arch.Extended**](../extensions/page-3/README.md); built-in entity events are a separate core build option.
 {% endhint %}
