@@ -91,7 +91,9 @@ Adding a third component to every entity and removing it again, in ms.
 | Friflo | 4.86 | 49.4 |
 | Arch, one by one | 9.24 | 92.3 |
 
-By query Arch is 3.6 times faster than DefaultEcs and 9.4 times faster than Frent with 100,000 entities. **One by one it is the weakest spot:** about 2 times slower than Frent and Friflo and almost 6 times slower than DefaultEcs. DefaultEcs keeps every component in its own pool and moves nothing, Arch moves the entity to another archetype. This is not a warm up effect, it stays the same with the default JIT settings.
+For **100,000 entities**, Arch's query took **0.45 ms**. The fastest competing per-entity implementation, DefaultEcs, took 1.63 ms. Arch's own per-entity calls took **9.24 ms**, about 2.17× as long as Frent and 1.90× as long as Friflo. Arch moves entities between archetypes when their component sets change. DefaultEcs stores components in separate pools.
+
+The [comparison with Arch 3.0.0](#adding-and-removing) below uses a separate benchmark to measure changes between Arch builds.
 
 ### Reading and writing components
 
@@ -109,7 +111,7 @@ Reads one component and writes another one of every entity, in µs.
 
 ### Chunk size
 
-Iterating 1,000,000 entities with two components, in µs. Frent and Friflo store everything in one array and have no chunk size. With 100,000 entities the size makes no difference (all variants within 10%).
+Iterating 1,000,000 entities with two components, in µs. Frent and Friflo store everything in one array and have no chunk size. At 100,000 entities the tested chunk sizes were within 10% of each other.
 
 | Variant | 16 KB (default) | 64 KB | 256 KB |
 | --- | ---: | ---: | ---: |
@@ -166,7 +168,7 @@ The same iteration when the entities were created, destroyed and changed over ti
 | DefaultEcs | 105.7 | 410.4 | 3.9x |
 | Svelto.ECS | 215.6 | 1,173.3 | 5.4x |
 
-Frent and Friflo are archetype based as well and are not affected either.
+The archived table has no scattered iteration results for Frent or Friflo.
 
 ## Compared with Arch 3.0.0 <a href="#arch-next-to-its-last-release" id="arch-next-to-its-last-release"></a>
 
@@ -180,7 +182,7 @@ The recorded development build against the package `Arch 3.0.0` with the same de
 | Create, destroy, add, remove | `StructuralChangeBenchmark` | -14% (destroy in random order -31% / -43%) | 7 faster, none slower |
 | CommandBuffer | `CommandBufferBenchmark` | -5% (create -10 to -25%) | 2 faster, none slower |
 | `TryGet` | `TryGetBenchmark` | -2% | 2 faster, none slower |
-| Add and remove single components | `AddRemoveBenchmark` | 0% | none |
+| Add and remove single components | `AddRemoveBenchmark` | 0% (reported aggregate) | The archive reports no significant changes here but lists improvements for [combined calls](#adding-and-removing) below |
 | Bulk operations by query | `BulkStructuralChangeBenchmark` | -12% | none, too noisy |
 
 Nothing got slower overall. The only real regressions are two cache-hot cases of single entity access (+9% and +11%).
@@ -196,11 +198,11 @@ Nothing got slower overall. The only real regressions are two cache-hot cases of
 | `Remove` (10,000 / 100,000 / 1,000,000) | 285 µs / 2.85 ms / 27.9 ms | 296 µs / 2.81 ms / 29.2 ms | +4% / -1% / +5% ~ |
 | `CommandBuffer`, record and play back add and remove (100,000) | 21.1 ms | 20.4 ms | -3% ~ |
 | `AddAndRemoveValues` by query (1,000,000, 16 KB chunks) | 17.7 ms | 16.0 ms | -9% ~ |
-| `AddAndRemoveReferences` by query (1,000,000, 16 KB chunks) | 16.8 ms | 14.1 ms | 🟢 -16% ~ |
+| `AddAndRemoveReferences` by query (1,000,000, 16 KB chunks) | 16.8 ms | 14.1 ms | -16% ~ |
 | `AddAndRemoveValues` by query (1,000,000, 512 B chunks) | 27.5 ms | 27.2 ms | -1% ~ |
-| `AddAndRemoveReferences` by query (1,000,000, 512 B chunks) | 38.3 ms | 47.6 ms | 🔴 +24% ~ |
+| `AddAndRemoveReferences` by query (1,000,000, 512 B chunks) | 38.3 ms | 47.6 ms | +24% ~ |
 
-Adding and removing **one** component is about 10% faster, adding or removing only one of the two is unchanged. By query it depends on the chunk size: with the default it is faster, with tiny chunks that hold references it is slower, that is the cost of releasing the references, see below.
+In this Arch-only run, the combined `AddAndRemove` time fell from **9.33 ms to 8.33 ms** for 100,000 entities. The individual `Add` and `Remove` measurements and the query results all fall within the reported error margins. Use the [cross-library results](#adding-and-removing-components) to compare Arch with other libraries.
 
 ### Iterating queries
 
